@@ -25,13 +25,13 @@ A self-checking layer between a user's circuit and an IBM heavy-hex device, with
   carries the signal falls behind with depth (0.30 against 0.41 at t = 16); one day on two devices, the spread from day
   to day not measured yet. Details: [First device results](#first-device-results-practice-problems-through-the-user-entrance-2026-11-04).
 
-**Quick start** (Python 3.11 or later; no IBM account):
+**Quick start** (Python 3.11 or later; no IBM account; on Windows activate with `venv\Scripts\activate`):
 ```
-git clone https://github.com/TN-Holdings-LLC/psf-os && pip install "./psf-os[sim]"
-python psf-os/POC/quickstart.py OUT
+python -m venv venv && . venv/bin/activate && git clone https://github.com/TN-Holdings-LLC/psf-os && pip install "./psf-os[sim]"
+python psf-os/POC/quickstart.py OUT        # OUT: a new folder for the output
 ```
-About a minute on a 2-CPU Linux machine (measured 2026-12-01; a slower PC can take several times longer): it plants two
-faulty couplers in a simulated FakeFez, finds them, places rings around them and writes `OUT/summary.json`.
+31 s on an 8-CPU and 62 s on a 2-CPU Linux machine (measured 2026-12-01; a slower PC can take several times longer): it
+plants two faulty couplers in a simulated FakeFez, finds them, places rings around them and writes `OUT/summary.json`.
 Simulation only, not a device result. To re-score the device records yourself: [Reproduce](#reproduce).
 
 **Proof of concept:** to evaluate psf-os on your own computation (a five-minute fake-device run, the device numbers,
