@@ -25,6 +25,15 @@ A self-checking layer between a user's circuit and an IBM heavy-hex device, with
   carries the signal falls behind with depth (0.30 against 0.41 at t = 16); one day on two devices, the spread from day
   to day not measured yet. Details: [First device results](#first-device-results-practice-problems-through-the-user-entrance-2026-11-04).
 
+**Quick start** (Python 3.11 or later; no IBM account):
+```
+git clone https://github.com/TN-Holdings-LLC/psf-os && pip install "./psf-os[sim]"
+python psf-os/POC/quickstart.py OUT
+```
+About a minute on a 2-CPU Linux machine (measured 2026-12-01; a slower PC can take several times longer): it plants two
+faulty couplers in a simulated FakeFez, finds them, places rings around them and writes `OUT/summary.json`.
+Simulation only, not a device result. To re-score the device records yourself: [Reproduce](#reproduce).
+
 **Proof of concept:** to evaluate psf-os on your own computation (a five-minute fake-device run, the device numbers,
 the request form), see [`POC/`](POC/).
 
@@ -115,6 +124,9 @@ Papers 1 to 6 are also listed, with their earlier versions, in
 | 3 (v1.3) | 2026-10-31 | When a Quantum Compiler Looks Like a Better Learner: Confounds in Quantum Machine Learning Comparisons | [10.5281/zenodo.23826596](https://doi.org/10.5281/zenodo.23826596) |
 | 2 (v2) | 2026-09-26 | PSF-Zero: An Analytic Two-Qubit Gate Synthesizer Combined with a Verified, Ordering-Aware Layout Search | [10.5281/zenodo.22978090](https://doi.org/10.5281/zenodo.22978090) |
 | 1 (v2) | 2026-09-26 | Ordering Sensitivity in Subgraph-Isomorphism Layout Search | [10.5281/zenodo.22977930](https://doi.org/10.5281/zenodo.22977930) |
+
+**Cite as:** TN Holdings (2026). psf-os (version 0.3.3). Zenodo. [doi:10.5281/zenodo.24496267](https://doi.org/10.5281/zenodo.24496267)
+(every version: [doi:10.5281/zenodo.24211404](https://doi.org/10.5281/zenodo.24211404)); metadata in [`CITATION.cff`](CITATION.cff).
 
 ## Reproduce
 
