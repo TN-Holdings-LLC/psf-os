@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+The checks made of the user's own circuit, and their read-back, are now the package psf-verify 0.1, on which psf-os
+depends. The computation is unchanged: psf-os's check modules keep their names and call psf-verify, psf-os's tests pass
+as before, and the lab notebook's `reproduce.py` gives every committed result again with psf-os 0.4 and psf-verify 0.1.
+
+### Changed
+
+- **Depends on psf-verify 0.1** (`psf-verify==0.1.*`), and so on its lower bounds, numpy 2.4 and qiskit 2.6.
+  psf-verify is not on PyPI yet: install it from its repository first (README, Quick start).
+- **The check modules call psf-verify** (moved there unchanged in psf-verify 0.1; the names stay, because the notebook's
+  tools and the reproduction of every record call them):
+  - `psf_os.twin` re-exports `psf_verify.build.twin`;
+  - `psf_os.gatehash` and `psf_os.compiled` re-export `psf_verify.assent` (which carries the parts of `footprint` and
+    `feedforward` they use as `psf_verify._sim`; psf-os keeps its own `footprint` and `feedforward`);
+  - `user2d.NON_DIAGONAL_1Q` and `user2d.floor_of` re-export `psf_verify.build.floor`; `mirror2d.mirror` and
+    `mirror2d.cz_count`, `psf_verify.build.mirror`;
+  - `mirror2d.flags` calls `psf_verify.recount.flags` with psf-os's defaults (the ising2d patch's qubits and edges);
+  - `user2d.card` reads the job (`job.read`), scores the ring sentinel (`sentinel.verdict`) and calls
+    `psf_verify.recount.card_of`;
+  - `entrance.verdict`, `READ_LINE` and `CAVEAT` come from `psf_verify.words`.
+- README: the checks live in psf-verify; the Quick start and Reproduce install psf-verify first; a section
+  "Collaboration on other architectures"; the contributor licence agreement (`CONTRIBUTING.md`, a draft, not in force:
+  until it is, contributions are discussed in issues first and no pull request is merged).
+- `docs/0.4_plan.md`: the plan of 0.4.
+
+### Not in 0.4.0
+
+- Adding the in-circuit rulers (string mirrors, readout pairs) to a user's job through psf-os's entrance (a
+  `psf_verify.build.RulerSpec` made from psf-os's cells): in 0.4.1. The rulers themselves and their recount are in
+  psf-verify 0.1.
+
+### Checked
+
+- psf-os's tests, not slow: 366 passed, 21 skipped, as with 0.3.3.
+- `reproduce.py` (lab notebook) with psf-os 0.4 and psf-verify 0.1: see the release notes.
+
 ## 0.3.3 (2026-11-24)
 
 Released as 0.3.3rc1 was checked (9c4563b), with its name changed; it includes 0.3.2, which was tagged and not

@@ -5,14 +5,11 @@ abstract: "A self-checking layer between a user's circuit and an IBM heavy-hex d
 type: software
 authors:
   - name: "TN Holdings"
-version: 0.3.3
-date-released: 2026-11-24
+version: 0.4.0
+# date-released: to be filled in on the day of release
 license: AGPL-3.0-only
-doi: 10.5281/zenodo.24496267
+# doi: the DOI of 0.4.0, to be filled in after the Zenodo deposit (0.3.3 was 10.5281/zenodo.24496267)
 identifiers:
-  - type: doi
-    value: 10.5281/zenodo.24496267
-    description: "psf-os 0.3.3"
   - type: doi
     value: 10.5281/zenodo.24211404
     description: "All versions of psf-os (resolves to the latest)"

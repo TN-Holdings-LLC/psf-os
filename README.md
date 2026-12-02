@@ -25,9 +25,13 @@ A self-checking layer between a user's circuit and an IBM heavy-hex device, with
   carries the signal falls behind with depth (0.30 against 0.41 at t = 16); one day on two devices, the spread from day
   to day not measured yet. Details: [First device results](#first-device-results-practice-problems-through-the-user-entrance-2026-11-04).
 
-**Quick start** (Python 3.11 or later; no IBM account; on Windows activate with `venv\Scripts\activate`):
+**Quick start** (Python 3.11 or later; no IBM account; on Windows activate with `venv\Scripts\activate`). psf-os 0.4
+depends on [psf-verify](https://github.com/TN-Holdings-LLC/psf-verify) 0.1, which is not on PyPI yet; install both from
+their repositories:
 ```
-python -m venv venv && . venv/bin/activate && git clone https://github.com/TN-Holdings-LLC/psf-os && pip install "./psf-os[sim]"
+python -m venv venv && . venv/bin/activate
+git clone https://github.com/TN-Holdings-LLC/psf-verify && git clone https://github.com/TN-Holdings-LLC/psf-os
+pip install ./psf-verify "./psf-os[sim]"
 python psf-os/POC/quickstart.py OUT        # OUT: a new folder for the output
 ```
 31 s on an 8-CPU and 62 s on a 2-CPU Linux machine (measured 2026-12-01; a slower PC can take several times longer): it
@@ -45,9 +49,20 @@ of the user's own circuit to the same job (a floor, a mirror, a ring sentinel), 
 and returns an answer card. It does not read a calibration quality number: it uses the coupling graph and the
 elements marked as failed.
 
-**Status.** 0.3.3 (2026-11-24); the release history is under [Releases](#releases). Every device result below was
+**Status.** 0.4.0 (2026-12-02); the release history is under [Releases](#releases). Every device result below was
 declared (hash and time locked in git) before its data existed; the records live in
 [psf-os-lab-notebook](https://github.com/TN-Holdings-LLC/psf-os-lab-notebook).
+
+## The checks live in psf-verify (0.4)
+
+From 0.4 the checks made of the user's own circuit, and their read-back, are a package of their own,
+[psf-verify](https://github.com/TN-Holdings-LLC/psf-verify), which psf-os depends on and which works on circuits
+compiled by anyone. psf-os keeps the placement, the entrances, the device records, the exchange with IBM, the record
+procedure, the ring sentinel and the scans. Its check modules keep their names (`psf_os.twin`, `psf_os.gatehash`,
+`psf_os.compiled`, `user2d.floor_of`, `mirror2d.mirror`, `mirror2d.flags`, `user2d.card`, `entrance.verdict`) and call
+psf-verify inside, with the same computation: the notebook's `reproduce.py` gives every committed result again with
+psf-os 0.4 and psf-verify 0.1. The in-circuit rulers of the Ohm nights (string mirrors, readout pairs) are in
+psf-verify; adding them to a user's job through psf-os's entrance comes in 0.4.1.
 
 ## What it does differently, and what it does not do
 
@@ -133,7 +148,8 @@ Papers 1 to 6 are also listed, with their earlier versions, in
 Three levels, from the cheapest. Each needs psf-os and a checkout of [psf-os-lab-notebook](https://github.com/TN-Holdings-LLC/psf-os-lab-notebook), where the records live.
 
 ```
-git clone https://github.com/TN-Holdings-LLC/psf-os && pip install "./psf-os[sim]"
+git clone https://github.com/TN-Holdings-LLC/psf-verify && git clone https://github.com/TN-Holdings-LLC/psf-os
+pip install ./psf-verify "./psf-os[sim]"
 git clone https://github.com/TN-Holdings-LLC/psf-os-lab-notebook && cd psf-os-lab-notebook
 ```
 
@@ -276,6 +292,10 @@ FF.build(dev, items, out, declared="a164fc5")  # refused: the declared psf-os di
 
 ## Releases
 
+0.4.0 (2026-12-02): the checks moved to psf-verify 0.1, on which psf-os now depends; psf-os's check modules keep their
+names and call it (the same computation; every committed result reproduced with psf-os 0.4 and psf-verify 0.1);
+see [The checks live in psf-verify](#the-checks-live-in-psf-verify-04) and [`CHANGELOG.md`](CHANGELOG.md).
+
 0.3.3 (2026-11-24): the parking checked in the compiled circuit, the
 waits and the fences' cost recorded, lengths of time in the device record, delays on the device's time grid, and the
 loop paired by default on the device; see the sections above. A candidate is named `X.Y.ZrcN` and becomes `X.Y.Z` only when
@@ -359,4 +379,19 @@ to another device ("stay"); a result from another device than the one the job wa
 
 Code ported from psf-os-lab-notebook (formerly TOQB; same rights holder) says so at the top of each file.
 
-AGPL v3. See `LICENSE`.
+## Collaboration on other architectures
+
+The checks of psf-os (floors, mirrors, in-circuit rulers, sealed answers, declared tests and re-scoring, in
+psf-verify from 0.4) do not depend on the device's layout; the placement (formulas for IBM heavy-hex) and the gate
+translation do. We welcome work that pairs the checks with placement for other architectures (square lattices,
+trapped ions) and with other gate sets. It needs a backend that runs circuits as sent (no compiler pass that cancels a
+mirror) and returns raw counts per circuit.
+
+Contributions are released under AGPL-3.0 and credited in the changelog; contributors sign the contributor licence
+agreement in `CONTRIBUTING.md`, which also lets TN Holdings LLC offer psf-os under other terms. The agreement is a
+draft and not yet in force: until it is, please open an issue to discuss a contribution before writing code; no pull
+request is merged before then. Papers are discussed case by case. Contact: love.os.architect@proton.me
+
+## Licence
+
+AGPL-3.0-only (`LICENSE`). Contributions: see `CONTRIBUTING.md` (a draft, not in force).
