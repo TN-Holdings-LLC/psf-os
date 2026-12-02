@@ -30,11 +30,12 @@ depends on [psf-verify](https://github.com/TN-Holdings-LLC/psf-verify) 0.1, whic
 their repositories:
 ```
 python -m venv venv && . venv/bin/activate
-git clone --branch v0.1.0 https://github.com/TN-Holdings-LLC/psf-verify && git clone https://github.com/TN-Holdings-LLC/psf-os
+git clone --branch v0.1.0 https://github.com/TN-Holdings-LLC/psf-verify && git clone --branch v0.4.0 https://github.com/TN-Holdings-LLC/psf-os
 pip install ./psf-verify "./psf-os[sim]"
 python psf-os/POC/quickstart.py OUT        # OUT: a new folder for the output
 ```
-31 s on an 8-CPU and 62 s on a 2-CPU Linux machine (measured 2026-12-01; a slower PC can take several times longer): it
+31 s on an 8-CPU and 62 s on a 2-CPU Linux machine (measured 2026-12-01 with 0.3.3; with 0.4.0, 36 s on 4 vCPUs on
+2026-12-02; a slower PC can take several times longer): it
 plants two faulty couplers in a simulated FakeFez, finds them, places rings around them and writes `OUT/summary.json`.
 Simulation only, not a device result. To re-score the device records yourself: [Reproduce](#reproduce).
 
@@ -148,7 +149,7 @@ Papers 1 to 6 are also listed, with their earlier versions, in
 Three levels, from the cheapest. Each needs psf-os and a checkout of [psf-os-lab-notebook](https://github.com/TN-Holdings-LLC/psf-os-lab-notebook), where the records live.
 
 ```
-git clone --branch v0.1.0 https://github.com/TN-Holdings-LLC/psf-verify && git clone https://github.com/TN-Holdings-LLC/psf-os
+git clone --branch v0.1.0 https://github.com/TN-Holdings-LLC/psf-verify && git clone --branch v0.4.0 https://github.com/TN-Holdings-LLC/psf-os
 pip install ./psf-verify "./psf-os[sim]"
 git clone https://github.com/TN-Holdings-LLC/psf-os-lab-notebook && cd psf-os-lab-notebook
 ```
