@@ -30,7 +30,7 @@ depends on [psf-verify](https://github.com/TN-Holdings-LLC/psf-verify) 0.1, whic
 their repositories:
 ```
 python -m venv venv && . venv/bin/activate
-git clone https://github.com/TN-Holdings-LLC/psf-verify && git clone https://github.com/TN-Holdings-LLC/psf-os
+git clone --branch v0.1.0 https://github.com/TN-Holdings-LLC/psf-verify && git clone https://github.com/TN-Holdings-LLC/psf-os
 pip install ./psf-verify "./psf-os[sim]"
 python psf-os/POC/quickstart.py OUT        # OUT: a new folder for the output
 ```
@@ -148,7 +148,7 @@ Papers 1 to 6 are also listed, with their earlier versions, in
 Three levels, from the cheapest. Each needs psf-os and a checkout of [psf-os-lab-notebook](https://github.com/TN-Holdings-LLC/psf-os-lab-notebook), where the records live.
 
 ```
-git clone https://github.com/TN-Holdings-LLC/psf-verify && git clone https://github.com/TN-Holdings-LLC/psf-os
+git clone --branch v0.1.0 https://github.com/TN-Holdings-LLC/psf-verify && git clone https://github.com/TN-Holdings-LLC/psf-os
 pip install ./psf-verify "./psf-os[sim]"
 git clone https://github.com/TN-Holdings-LLC/psf-os-lab-notebook && cd psf-os-lab-notebook
 ```

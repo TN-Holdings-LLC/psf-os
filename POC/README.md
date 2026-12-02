@@ -89,7 +89,7 @@ mitigation, deep circuits often do not read; psf-os says so instead of correctin
 ## Try it in five minutes (a fake device, no IBM account)
 
 ```bash
-git clone https://github.com/TN-Holdings-LLC/psf-verify   # psf-os 0.4 depends on it (not on PyPI yet)
+git clone --branch v0.1.0 https://github.com/TN-Holdings-LLC/psf-verify   # psf-os 0.4 depends on it (not on PyPI yet)
 git clone https://github.com/TN-Holdings-LLC/psf-os
 pip install ./psf-verify -e "psf-os[sim]"                 # behind a network that re-signs TLS, pip may need your
                                                           # organisation's certificate settings
