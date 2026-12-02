@@ -30,8 +30,9 @@ def _ipe_like():
 
 
 def test_version_is_0_3_0():
-    # 0.3.0 or a later 0.3.x (0.3.1 candidate, likely-park-2026-11-22): the same park default
-    assert psf_os.__version__.startswith("0.3.") and FF.parks_by_default(psf_os.__version__)
+    # 0.3.0 or a later 0.3.x (0.3.1 candidate, likely-park-2026-11-22), or 0.4.x (the checks in psf-verify; the same
+    # park default)
+    assert psf_os.__version__.startswith(("0.3.", "0.4.")) and FF.parks_by_default(psf_os.__version__)
 
 
 def test_parks_by_default_reads_versions_and_commits():
