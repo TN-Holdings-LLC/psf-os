@@ -21,6 +21,11 @@ as before, and the lab notebook's `reproduce.py` gives every committed result ag
   - `user2d.card` reads the job (`job.read`), scores the ring sentinel (`sentinel.verdict`) and calls
     `psf_verify.recount.card_of`;
   - `entrance.verdict`, `READ_LINE` and `CAVEAT` come from `psf_verify.words`.
+- **The thin wrappers' names stay through 0.4.x.** When psf-os will call psf-verify by its own names only is decided
+  later; until then no DeprecationWarning is given, so that the reproduction of the records prints the same output.
+- `tests/test_copies_same.py`: the functions psf-verify copied from `footprint` and `feedforward` (`psf_verify._sim`)
+  are checked to be the same as psf-os's own, tree by tree without docstrings, and the constants by value; skipped when
+  psf-verify is not installed.
 - README: the checks live in psf-verify; the Quick start and Reproduce install psf-verify first; a section
   "Collaboration on other architectures"; the contributor licence agreement (`CONTRIBUTING.md`, a draft, not in force:
   until it is, contributions are discussed in issues first and no pull request is merged).
