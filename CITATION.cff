@@ -6,9 +6,9 @@ type: software
 authors:
   - name: "TN Holdings"
 version: 0.4.0
-# date-released: to be filled in on the day of release
+date-released: 2026-12-02
 license: AGPL-3.0-only
-# doi: the DOI of 0.4.0, to be filled in after the Zenodo deposit (0.3.3 was 10.5281/zenodo.24496267)
+doi: 10.5281/zenodo.24746814
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24211404

@@ -123,12 +123,13 @@ difference, so a large answer can DIFFER while keeping as much signal as a small
 ## Papers
 
 TN Holdings' preprints on Zenodo, from the compiler work psf-os grew out of (1 to 4) to the device layer itself (5 to
-11); the records behind 5 to 11 are in [psf-os-lab-notebook](https://github.com/TN-Holdings-LLC/psf-os-lab-notebook).
+12); the records behind 5 to 12 are in [psf-os-lab-notebook](https://github.com/TN-Holdings-LLC/psf-os-lab-notebook).
 Papers 1 to 6 are also listed, with their earlier versions, in
 [psf-zero's README](https://github.com/TN-Holdings-LLC/psf-zero#papers).
 
 | paper | date | title | DOI |
 |---|---|---|---|
+| 12 | 2026-12-02 | Rulers Inside the Circuit: What Raw Quantum Dynamics Carries, and What It Leaves, on IBM Heron | [10.5281/zenodo.24746946](https://doi.org/10.5281/zenodo.24746946) |
 | 11 | 2026-11-24 | Where a Qubit Waits: Rules for Real-Time Control from Declared Device Tests on IBM Heron | [10.5281/zenodo.24496368](https://doi.org/10.5281/zenodo.24496368) |
 | 10 | 2026-11-19 | Decisions No Correction of the Uncontrolled Circuit Can Reach: Real-Time Control on IBM Heron, Declared Before the Data | [10.5281/zenodo.24367001](https://doi.org/10.5281/zenodo.24367001) |
 | 9 | 2026-11-16 | What Makes Raw Quantum Dynamics Readable? The Share of Signal Kept, Across 179 Results on IBM Heron | [10.5281/zenodo.24278888](https://doi.org/10.5281/zenodo.24278888) |
