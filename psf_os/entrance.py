@@ -60,7 +60,7 @@ FAMILIES = ("chain", "ring", "labels", "grid3d", "strip")
 FOLDS = ("v3.1", "v3.2", "line")
 SPECIALS = (None, "quirk_ledger")
 MIRRORS = ("compiled", "logical")
-READ_LINE = 1 - 1 / np.sqrt(2)   # r at which a pure shrink reaches MSE = mean square / 2
+from psf_verify.words import CAVEAT, READ_LINE, verdict  # noqa: E402,F401  (psf-os 0.4: moved unchanged)
 
 
 class Refused(ValueError):
@@ -609,18 +609,6 @@ def twin_answers(out, tags, path):
 
 # ------------------------------------------------------------------------------------------------ score
 
-def verdict(z, e):
-    """READS (MSE <= mean square / 2), AGREES count (|z - e| <= 0.05), r = sum z e / sum e^2 and the split
-    MSE / mean square = (1 - r)^2 + rest (notebook notes/paper9/r_thread_2026-11-13)."""
-    z, e = np.asarray(z, float), np.asarray(e, float)
-    mse, ms = float(np.mean((z - e) ** 2)), float(np.mean(e ** 2))
-    r = float(z @ e / (e @ e)) if e @ e > 0 else None
-    ratio = mse / ms if ms > 0 else None
-    shrink = (1 - r) ** 2 if r is not None else None
-    return dict(mse=mse, mean_square=ms, ratio=ratio, reads="READS" if ms > 0 and mse <= ms / 2 else "DOES NOT READ",
-                agrees=int(np.sum(np.abs(z - e) <= 0.05)), of=len(z), r=r, shrink=shrink,
-                rest=(ratio - shrink) if ratio is not None and shrink is not None else None)
-
 
 def _twin_z(read, tag):
     from psf_os import user2d as U
@@ -630,10 +618,6 @@ def _twin_z(read, tag):
             z, _ = z_values(cc[(rec["points"][0]["input"], "z")], len(rec["labels"]))
             return rec["labels"], np.asarray(z)
     return None, None
-
-
-CAVEAT = ("r_twin >= 0.293 says the device would read if its error on this circuit were a pure shrink; where the "
-          "error also bends the pattern (Hubbard U = 4 at 6 steps: r 0.38-0.42 and did not read) it over-promises")
 
 
 def score(out, answers=None, twin_answers=None):

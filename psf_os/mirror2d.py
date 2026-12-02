@@ -22,24 +22,16 @@ import numpy as np
 
 from psf_os import ising2d as I
 
-
-def mirror(logical, measure_qubits=None):
-    """U, barrier, U^dagger, then Z measurement of `measure_qubits` (physical; clbit k = k-th of them)."""
-    from qiskit import QuantumCircuit
-    u = logical.remove_final_measurements(inplace=False) if logical.num_clbits else logical
-    qs = list(measure_qubits) if measure_qubits is not None else sorted(
-        {u.find_bit(q).index for ins in u.data for q in ins.qubits})
-    out = QuantumCircuit(u.num_qubits, len(qs))
-    out.compose(u, inplace=True)
-    out.barrier()
-    out.compose(u.inverse(), inplace=True)
-    for k, q in enumerate(qs):
-        out.measure(q, k)
-    return out
+from psf_verify.build.mirror import cz_count, mirror  # noqa: F401  (psf-os 0.4: moved unchanged to psf-verify)
+from psf_verify.recount import flags as _flags
 
 
-def cz_count(c):
-    return sum(1 for i in c.data if i.operation.name == "cz")
+def flags(z_floor, z_mirror, labels=None, edges=None, k=5.0, margin=0.05):
+    """The flag rule (psf-os 0.4: psf_verify.recount.flags, with psf-os's defaults, the ising2d patch's qubits and
+    edges). z_floor, z_mirror: per qubit (same order as `labels`). Returns a dict with d, the line and the flagged
+    qubits and edges."""
+    return _flags(z_floor, z_mirror, labels=list(labels if labels is not None else I.QUBITS),
+                  edges=edges if edges is not None else I.EDGES, k=k, margin=margin)
 
 
 def build(dev, job, runs, compiler=None, name=None):
@@ -97,16 +89,3 @@ def score(job_dir, runs):
     return out
 
 
-def flags(z_floor, z_mirror, labels=None, edges=None, k=5.0, margin=0.05):
-    """The flag rule. z_floor, z_mirror: per qubit (same order as `labels`). Returns a dict with d, the line and the
-    flagged qubits and edges."""
-    labels = list(labels if labels is not None else I.QUBITS)
-    edges = edges if edges is not None else I.EDGES
-    d = np.asarray(z_floor, dtype=float) - np.asarray(z_mirror, dtype=float)
-    med = float(np.median(d))
-    sig = 1.4826 * float(np.median(np.abs(d - med)))
-    line = med + max(k * sig, margin)
-    bad = [labels[i] for i in range(len(labels)) if d[i] > line]
-    bset = set(bad)
-    return dict(d=[float(x) for x in d], median=med, sigma=sig, line=line, qubits=bad,
-                edges=[list(e) for e in edges if e[0] in bset and e[1] in bset])

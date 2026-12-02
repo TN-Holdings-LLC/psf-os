@@ -24,7 +24,8 @@ import numpy as np
 from psf_os import lattice2d as L
 from psf_os import mirror2d as M
 
-NON_DIAGONAL_1Q = ("sx", "sxdg", "x", "y", "h", "rx", "ry", "u", "u1", "u2", "u3")  # after compilation only sx, x occur
+from psf_verify.build.floor import NON_DIAGONAL_1Q, floor_of  # noqa: F401  (psf-os 0.4: moved unchanged)
+
 REFUSED = ("reset", "initialize", "delay_until", "if_else", "while_loop", "for_loop", "switch_case")
 
 
@@ -93,16 +94,6 @@ def with_measure(c, phys):
     out.compose(c, inplace=True)
     for k, p in enumerate(phys):
         out.measure(p, k)
-    return out
-
-
-def floor_of(compiled):
-    """The compiled circuit without its non-diagonal single-qubit gates (CZ, RZ, barriers, measurements stay)."""
-    out = compiled.copy_empty_like()
-    for ins in compiled.data:
-        if len(ins.qubits) == 1 and ins.operation.name in NON_DIAGONAL_1Q:
-            continue
-        out.append(ins.operation, ins.qubits, ins.clbits)
     return out
 
 
@@ -241,44 +232,9 @@ def cards(job_dir, runs, answers_by_tag=None):
 
 def card(job_dir, runs, answers=None, tag=None):
     """The answer card of one user circuit. answers: {label: exact <Z>} (any subset) or None. tag: which circuit of a
-    batch job (None: the job must hold exactly one)."""
+    batch job (None: the job must hold exactly one). psf-os 0.4: the job is read here (job.read) and the ring sentinel
+    scored here (sentinel.verdict); the card itself is psf_verify.recount.card_of (moved there unchanged)."""
     from psf_os import job as J
     from psf_os import sentinel
-    from psf_os.kim import z_values
-    got = {}
-    labels = edges = None
-    read = J.read(job_dir, runs)
-    if tag is None:
-        ts = {_tag_of(n, r) for n, (r, _) in read.items() if r.get("psfos_job", {}).get("kind") == "user2d"}
-        if len(ts) != 1:
-            raise ValueError(f"the job holds {len(ts)} user circuits {sorted(ts)}: name one with tag=")
-        tag = ts.pop()
-    for name, (rec, cc) in read.items():
-        kind = rec.get("psfos_job", {}).get("kind")
-        if kind in ("user2d", "user2d_floor", "user2d_mirror") and _tag_of(name, rec) == tag:
-            p = rec["points"][0]
-            z, se = z_values(cc[(p["input"], "z")], len(rec["labels"]))
-            got[kind] = (z, se)
-            labels = rec["labels"]
-            if kind == "user2d":
-                edges = [tuple(e) for e in rec["edges"]]
-    (z, se), (z0, _), (zm, _) = got["user2d"], got["user2d_floor"], got["user2d_mirror"]
-    n = len(labels)
-    fl = M.flags(z0, zm, labels=labels, edges=edges)
-    out = dict(tag=tag, sentinel=sentinel.verdict(job_dir, runs)["status"], labels=labels,
-               M=float(z.mean()), M_two_se=float(2 * np.sqrt((se ** 2).sum()) / n),
-               floor_mean=float(z0.mean()), mirror_mean=float(zm.mean()), mirror_flags=fl,
-               qubits=[dict(q=q, z=float(z[k]), two_se=float(2 * se[k]), floor=float(z0[k]), mirror=float(zm[k]))
-                       for k, q in enumerate(labels)])
-    if answers:
-        idx = [k for k, q in enumerate(labels) if str(q) in answers or q in answers]
-        a = np.array([answers.get(str(labels[k]), answers.get(labels[k])) for k in idx], dtype=float)
-        mz = z[idx]
-        two_se = float(2 * np.sqrt((se[idx] ** 2).sum()) / len(idx))
-        diff = float(mz.mean() - a.mean())
-        out["answered"] = dict(qubits=len(idx), M=float(mz.mean()), two_se=two_se, M_exact=float(a.mean()),
-                               difference=diff, difference_in_se=diff / (two_se / 2) if two_se else None,
-                               mse=float(np.mean((mz - a) ** 2)))
-        for k, v in zip(idx, a):
-            out["qubits"][k]["exact"] = float(v)
-    return out
+    from psf_verify.recount import card_of
+    return card_of(J.read(job_dir, runs), answers, tag=tag, sentinel=sentinel.verdict(job_dir, runs)["status"])

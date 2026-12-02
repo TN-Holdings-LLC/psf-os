@@ -17,68 +17,17 @@ on the RZ angles (e.g. a static ZZ interacting with the frame) can differ betwee
 
 The twin must be submitted as built: a later optimisation pass would merge the rounded RZ with neighbouring SX gates
 and change the pulses (`check_same_schedule` guards this).
+
+
+psf-os 0.4: the module is psf_verify.build.twin (moved there unchanged); these names re-export it.
 """
 from __future__ import annotations
 
-import numpy as np
-
-HALF_PI = np.pi / 2
-
-
-def twin(compiled):
-    """The Clifford twin of `compiled` (a circuit in the CZ / RZ / SX / X basis)."""
-    from qiskit import QuantumCircuit
-    out = QuantumCircuit(*compiled.qregs, *compiled.cregs)
-    for ins in compiled.data:
-        op = ins.operation
-        if op.name == "rz":
-            k = int(np.round(float(op.params[0]) / HALF_PI))
-            q = QuantumCircuit(1)
-            q.rz(k * HALF_PI, 0)
-            out.append(q.data[0].operation, ins.qubits, ins.clbits)
-        elif op.name in ("cz", "sx", "x", "measure", "barrier", "delay", "id"):
-            out.append(op, ins.qubits, ins.clbits)
-        else:
-            raise ValueError(f"twin: gate {op.name!r} is not in the CZ / RZ / SX / X basis")
-    return out
-
-
-def schedule(c):
-    """The circuit's non-RZ instructions in order: (name, qubit indices)."""
-    return [(i.operation.name, tuple(c.find_bit(q).index for q in i.qubits)) for i in c.data
-            if i.operation.name != "rz"]
-
-
-def check_same_schedule(user, tw):
-    """True when the twin has exactly the user circuit's non-RZ instructions in the same order."""
-    return schedule(user) == schedule(tw)
-
-
-def z_exact(tw, qubits):
-    """Exact <Z_q> of the twin for the physical qubits `qubits` (order kept), by stabilizer simulation on the qubits
-    the twin touches; gates on other qubits raise."""
-    from qiskit import QuantumCircuit
-    from qiskit.quantum_info import Pauli, StabilizerState
-    touched = sorted({tw.find_bit(q).index for i in tw.data if i.operation.name not in ("barrier", "measure", "delay")
-                      for q in i.qubits} | set(qubits))
-    pos = {p: k for k, p in enumerate(touched)}
-    r = QuantumCircuit(len(touched))
-    for ins in tw.data:
-        if ins.operation.name in ("measure", "barrier", "delay"):
-            continue
-        r.append(ins.operation, [pos[tw.find_bit(q).index] for q in ins.qubits])
-    st = StabilizerState(r)
-    n = len(touched)
-    out = []
-    for p in qubits:
-        lab = ["I"] * n
-        lab[n - 1 - pos[p]] = "Z"
-        out.append(float(np.real(st.expectation_value(Pauli("".join(lab))))))
-    return np.array(out)
-
-
-def kept_share(z, exact):
-    """r = sum z e / sum e^2 (the share of the exact pattern the device kept); None if the pattern is all zero."""
-    z, e = np.asarray(z, float), np.asarray(exact, float)
-    d = float(e @ e)
-    return float(z @ e) / d if d > 0 else None
+from psf_verify.build.twin import (  # noqa: F401  (re-exported: psf-os's tools and records call these names)
+    HALF_PI,
+    check_same_schedule,
+    kept_share,
+    schedule,
+    twin,
+    z_exact,
+)
