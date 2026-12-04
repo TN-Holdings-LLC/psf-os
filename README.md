@@ -394,6 +394,14 @@ agreement in `CONTRIBUTING.md`, which also lets TN Holdings LLC offer psf-os und
 draft and not yet in force: until it is, please open an issue to discuss a contribution before writing code; no pull
 request is merged before then. Papers are discussed case by case. Contact: love.os.architect@proton.me
 
+## Contact
+
+- Proofs of concept are handled in psf-verify, with its forms: [ask for a POC](https://github.com/TN-Holdings-LLC/psf-verify/issues/new?template=poc_request.yml) or
+  [send a POC result](https://github.com/TN-Holdings-LLC/psf-verify/issues/new?template=poc_result.yml) (public issues; a result is recounted automatically and answered in a comment).
+- Questions and comments on psf-os: an issue at https://github.com/TN-Holdings-LLC/psf-os/issues. Issues are public.
+- Confidential matters (confidential circuits or results, a company's name, a non-disclosure agreement, a commercial
+  licence, a contract): love.os.architect@proton.me.
+
 ## Licence
 
 AGPL-3.0-only (`LICENSE`). Contributions: see `CONTRIBUTING.md` (a draft, not in force).

@@ -31,6 +31,12 @@ as before, and the lab notebook's `reproduce.py` gives every committed result ag
   until it is, contributions are discussed in issues first and no pull request is merged).
 - `docs/0.4_plan.md`: the plan of 0.4.
 
+### Repository
+
+- README: a Contact section linking straight to psf-verify's POC request and POC result forms, and
+  `.github/ISSUE_TEMPLATE/config.yml` with the same two links and the e-mail for confidential matters (2026-12-04; no
+  code changed).
+
 ### Not in 0.4.0
 
 - Adding the in-circuit rulers (string mirrors, readout pairs) to a user's job through psf-os's entrance (a
