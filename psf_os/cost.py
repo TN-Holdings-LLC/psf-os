@@ -139,7 +139,8 @@ def lines(res):
         if x["problems"]:
             s += f" ({x['problems'][0]})"
         out.append(s)
-    ln = f"{t['length_dt_min']}..{t['length_dt_max']} dt" if t["length_dt_max"] is not None else "length unknown"
+    ln = f"{t['length_dt_min']}..{t['length_dt_max']} dt" if t["length_dt_max"] is not None else \
+        "unknown (no instruction lengths in the device record)"
     s = f"cost: {t['circuits']} circuits; CZ {t['cz_min']}..{t['cz_max']} per circuit ({t['cz_total']} in all) on " \
         f"{t['edges']} edges; length {ln}; one qubit at most {t['cz_one_qubit']} CZ"
     if t.get("r"):
