@@ -18,8 +18,10 @@ Two readings of a built job, before it is sent, from the lab notebook's prototyp
   a slice of one-qubit operations; the check reads no qubit twice in a layer, every CZ on a working coupler, no CZ on an
   avoided edge, no operation on a failed qubit. Circuits that branch on a mid-circuit measurement are not in the form,
   on purpose: the check passes them as "outside the form (conditional operations): a separate road". The form holds no
-  classical control. `psf-os cost` shows the check in the same table (exit 1 only when a circuit fails the check).
-- `tests/test_cost_layers.py` (9 tests; one reads the notebook's record of the edge scan of 2026-12-07 when
+  classical control. `psf-os cost` shows the check in the same table (exit 1 only when a circuit fails the check; the
+  retentions never change the exit code). CZ inside conditional blocks are counted as if every branch ran, an upper
+  bound, marked "upper bound (every branch counted)" in the circuit's line, the total line and the JSON.
+- `tests/test_cost_layers.py` (10 tests; one reads the notebook's record of the edge scan of 2026-12-07 when
   `PSF_OS_NOTEBOOK` points to a notebook checkout, and gives the prototype's numbers again).
 
 ### Not in 0.4.1

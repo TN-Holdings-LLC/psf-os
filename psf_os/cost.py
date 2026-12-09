@@ -15,7 +15,9 @@ gives, per circuit and in all:
     in parallel they are far apart. The notebook's own example of r: 1 - 6.8e-3 to 1 - 1.9e-3 (its split night of
     2026-12-04).
 The edge-layer check (`psf_os.layers`) is given in the same table. CZ inside conditional blocks are counted as if every
-block ran (an upper bound); such circuits are outside the edge-layer form, a separate road.
+branch ran: for such a circuit the CZ count (and what follows from it) is an upper bound, and the circuit's line, the
+total line and the JSON say so ("upper bound (every branch counted)"). Such circuits are outside the edge-layer form, a
+separate road. The exit code is 1 only when a circuit fails the edge-layer check; the retentions never change it.
 
     psf-os cost --job JOB_DIR [--r-low X --r-high Y] [--avoid avoid_edges.json] [--json OUT.json]
 """
@@ -28,6 +30,7 @@ from psf_os import device as Dv
 from psf_os import layers as Ly
 
 SECONDS = (2.6, 2.69e-4)
+UPPER = "upper bound (every branch counted)"
 
 
 def seconds_formula(n_circuits, shots, delay_seconds_per_shot=0.0):
@@ -41,21 +44,24 @@ def retention(n_cz, r):
 
 
 def _cz_ops(qc):
-    """The CZ of qc with their qubits, conditional blocks opened (every block counted)."""
+    """(the CZ of qc with their qubits, conditional blocks opened and every branch counted; True when qc holds a
+    conditional block, so that the count is an upper bound)."""
     out = []
+    branched = []
 
     def rec(c, qmap):
         for x in c.data:
             op = x.operation
             qs = [qmap[c.find_bit(q).index] for q in x.qubits]
             if getattr(op, "blocks", None):
+                branched.append(True)
                 for b in op.blocks:
                     if b is not None:
                         rec(b, {j: qs[j] for j in range(len(qs))})
             elif op.name == "cz":
                 out.append(tuple(qs))
     rec(qc, {i: i for i in range(qc.num_qubits)})
-    return out
+    return out, bool(branched)
 
 
 def _delay_dt(qc):
@@ -70,7 +76,7 @@ def _delay_dt(qc):
 
 def circuit_row(qc, dev, r=None, avoid=()):
     from psf_os.compiled import schedule
-    cz = _cz_ops(qc)
+    cz, upper = _cz_ops(qc)
     per_q = {}
     for e in cz:
         for q in e:
@@ -78,7 +84,7 @@ def circuit_row(qc, dev, r=None, avoid=()):
     s = schedule(qc, dev.timing) if dev.timing else None
     lay = Ly.from_circuit(qc)
     chk = Ly.check(lay, dev, avoid)
-    row = dict(name=qc.name, cz=len(cz), edges=sorted({tuple(sorted(e)) for e in cz}),
+    row = dict(name=qc.name, cz=len(cz), cz_upper_bound=upper, cz_note=UPPER if upper else None, edges=sorted({tuple(sorted(e)) for e in cz}),
                cz_one_qubit=max(per_q.values(), default=0),
                length_dt=None if s is None or "missing" in s else s["length_dt"],
                delay_dt=_delay_dt(qc), cz_layers=len(lay.layers), layers=chk["result"], problems=chk["problems"])
@@ -102,6 +108,7 @@ def job_cost(circuits, dev, shots, r=None, avoid=()):
                  edges=len(edges), length_dt_min=min(lens) if lens else None,
                  length_dt_max=max(lens) if lens else None, length_unknown=len(rows) - len(lens),
                  cz_one_qubit=max((x["cz_one_qubit"] for x in rows), default=0),
+                 cz_upper_bound_circuits=sum(1 for x in rows if x["cz_upper_bound"]),
                  seconds_formula=seconds_formula(len(rows), shots) if shots else None,
                  seconds_formula_plus_delays=seconds_formula(len(rows), shots, delay_s) if shots else None,
                  layers={k: sum(1 for x in rows if x["layers"] == k) for k in ("PASS", Ly.OUTSIDE, "FAIL")})
@@ -109,6 +116,8 @@ def job_cost(circuits, dev, shots, r=None, avoid=()):
         total["whole_most_cz"] = worst["whole"]
         total["one_qubit_most"] = [r[0] ** total["cz_one_qubit"], r[1] ** total["cz_one_qubit"]]
     total["r"] = list(r) if r is not None else None
+    total["cz_note"] = (f"{UPPER} in {total['cz_upper_bound_circuits']} circuits"
+                        if total["cz_upper_bound_circuits"] else None)
     return dict(rows=rows, total=total)
 
 
@@ -131,7 +140,8 @@ def lines(res):
     out = []
     for k, x in enumerate(res["rows"]):
         ln = f"{x['length_dt']} dt" if x["length_dt"] is not None else "length unknown"
-        s = f"{k:3d} {x['name']}: CZ {x['cz']} on {len(x['edges'])} edges, {x['cz_layers']} CZ layers; {ln}; " \
+        up = f" ({UPPER})" if x["cz_upper_bound"] else ""
+        s = f"{k:3d} {x['name']}: CZ {x['cz']}{up} on {len(x['edges'])} edges, {x['cz_layers']} CZ layers; {ln}; " \
             f"one qubit at most {x['cz_one_qubit']} CZ"
         if "whole" in x:
             s += f"; whole {x['whole'][0]:.2f}..{x['whole'][1]:.2f}, one qubit {x['one_qubit'][0]:.2f}..{x['one_qubit'][1]:.2f}"
@@ -142,7 +152,8 @@ def lines(res):
     ln = f"{t['length_dt_min']}..{t['length_dt_max']} dt" if t["length_dt_max"] is not None else \
         "unknown (no instruction lengths in the device record)"
     s = f"cost: {t['circuits']} circuits; CZ {t['cz_min']}..{t['cz_max']} per circuit ({t['cz_total']} in all) on " \
-        f"{t['edges']} edges; length {ln}; one qubit at most {t['cz_one_qubit']} CZ"
+        f"{t['edges']} edges" + (f" ({t['cz_note']})" if t["cz_note"] else "") + \
+        f"; length {ln}; one qubit at most {t['cz_one_qubit']} CZ"
     if t.get("r"):
         s += f"; whole circuit (the one with the most CZ) {t['whole_most_cz'][0]:.2f}..{t['whole_most_cz'][1]:.2f}, " \
              f"one qubit {t['one_qubit_most'][0]:.2f}..{t['one_qubit_most'][1]:.2f} ({_r_text(t['r'])}; " \
