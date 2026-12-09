@@ -63,7 +63,7 @@ procedure, the ring sentinel and the scans. Its check modules keep their names (
 `psf_os.compiled`, `user2d.floor_of`, `mirror2d.mirror`, `mirror2d.flags`, `user2d.card`, `entrance.verdict`) and call
 psf-verify inside, with the same computation: the notebook's `reproduce.py` gives every committed result again with
 psf-os 0.4 and psf-verify 0.1. The in-circuit rulers of the Ohm nights (string mirrors, readout pairs) are in
-psf-verify; adding them to a user's job through psf-os's entrance comes in 0.4.1.
+psf-verify; adding them to a user's job through psf-os's entrance comes in a later version.
 
 ## The cost before sending, and edge layers (0.4.1)
 
@@ -78,7 +78,8 @@ not a rule: it holds no threshold and does not decide whether a job is sent.
 The same table carries the edge-layer check (`psf_os.layers`): a circuit read as layers of CZ on the device's edges,
 each after a slice of one-qubit operations, checked against the device record (no qubit twice in a layer, working
 couplers, avoided edges given with `--avoid`, no failed qubit). Circuits that branch on a mid-circuit measurement are a
-separate road: outside the form, passed with those words, never failed for it.
+separate road: outside the form, passed with those words, never failed for it. Their CZ are counted as if every
+branch ran, an upper bound, and the output says so ("upper bound (every branch counted)").
 
 ## What it does differently, and what it does not do
 
@@ -392,6 +393,8 @@ A built job's cost and edge-layer check (0.4.1), with your own per-CZ retention 
 ```
 psf-os cost --job RUN/job [--r-low 0.993 --r-high 0.998] [--avoid avoid_edges.json] [--json cost.json]
 ```
+
+The exit code is 1 only when a circuit fails the edge-layer check; the retentions never change it.
 
 ## Not yet
 

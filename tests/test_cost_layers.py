@@ -134,6 +134,30 @@ def test_conditionals_are_a_separate_road(fez):
     assert row["cz"] == 2 and row["layers"] == Ly.OUTSIDE   # the CZ in the block counted (every block as if it ran)
 
 
+def test_conditional_cz_is_marked_an_upper_bound(fez, tmp_path, capsys):
+    a, b = sorted(next(iter(fez.working_couplers())))
+    qc = QuantumCircuit(fez.num_qubits, 1, name="branched")
+    qc.measure(a, 0)
+    with qc.if_test((qc.clbits[0], 1)) as else_:
+        qc.cz(a, b)
+    with else_:
+        qc.cz(a, b)
+        qc.cz(a, b)
+    plain = QuantumCircuit(fez.num_qubits, name="plain")
+    plain.cz(a, b)
+    row = C.circuit_row(qc, fez)
+    assert (row["cz"], row["cz_upper_bound"], row["cz_note"]) == (3, True, C.UPPER)   # both branches counted
+    assert C.circuit_row(plain, fez)["cz_upper_bound"] is False
+    job = str(tmp_path / "job")
+    _write_job(job, [qc, plain], fez, 100)
+    assert cli.main(["cost", "--job", job, "--json", str(tmp_path / "c.json")]) == 0
+    out = capsys.readouterr().out
+    assert "branched: CZ 3 (upper bound (every branch counted))" in out
+    assert "(upper bound (every branch counted) in 1 circuits)" in out
+    t = json.load(open(tmp_path / "c.json"))["total"]
+    assert t["cz_upper_bound_circuits"] == 1 and t["cz_note"].startswith(C.UPPER)
+
+
 def _write_job(path, circuits, dev, shots):
     os.makedirs(path)
     with open(os.path.join(path, "circuits.qpy"), "wb") as f:
