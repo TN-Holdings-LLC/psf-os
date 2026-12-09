@@ -49,7 +49,7 @@ def _likely():
 # ------------------------------------------------------------------------------------------------ the name
 
 def test_the_candidate_is_named_rc_and_compared_by_pep440():
-    assert psf_os.__version__ == "0.4.0" and not FF.is_candidate(psf_os.__version__) and FF.is_candidate("0.3.3rc1")
+    assert psf_os.__version__ == "0.4.1" and not FF.is_candidate(psf_os.__version__) and FF.is_candidate("0.3.3rc1")
     assert FF.version_key("0.3.3rc1") < FF.version_key("0.3.3") < FF.version_key("0.3.4rc1")
     assert FF.same_version("v0.3.3rc1", "0.3.3rc1") and not FF.same_version("0.3.3rc1", "0.3.3")
     assert not FF.same_version("0.3.3rc1", "0.3.3rc2")

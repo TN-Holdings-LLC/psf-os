@@ -65,6 +65,21 @@ psf-verify inside, with the same computation: the notebook's `reproduce.py` give
 psf-os 0.4 and psf-verify 0.1. The in-circuit rulers of the Ohm nights (string mirrors, readout pairs) are in
 psf-verify; adding them to a user's job through psf-os's entrance comes in 0.4.1.
 
+## The cost before sending, and edge layers (0.4.1)
+
+`psf-os cost --job JOB_DIR` reads a built job before it is sent: per circuit and in all, the CZ count, the edges, the
+length in dt, the most CZ on one qubit and the seconds by the formula (with and without the delays the device charges).
+Given a per-CZ retention r from your own records (`--r-low`, `--r-high`; there is no default), it puts two retentions
+side by side: the whole circuit's L = r^(2 N_cz) and one qubit's r^(its CZ). Which one to read is yours: a job that reads
+the whole register follows the first, a job that reads each qubit or edge on its own the second, and for many CZ in
+parallel they are far apart (the notebook's edge scan of 2026-12-07: 0.00..0.06 against 0.90..0.97). It is a reading,
+not a rule: it holds no threshold and does not decide whether a job is sent.
+
+The same table carries the edge-layer check (`psf_os.layers`): a circuit read as layers of CZ on the device's edges,
+each after a slice of one-qubit operations, checked against the device record (no qubit twice in a layer, working
+couplers, avoided edges given with `--avoid`, no failed qubit). Circuits that branch on a mid-circuit measurement are a
+separate road: outside the form, passed with those words, never failed for it.
+
 ## What it does differently, and what it does not do
 
 Next to Qiskit and IBM Runtime, which aim to give any circuit the best value they can (layouts scored with the day's
@@ -371,6 +386,12 @@ psf-os result --job RUN2/job/job --runs RUN2/job/runs
 `job.json`: `{"kind": "sh6", "n": 40, "D": 12, "shots": 1000}`. Kinds: echo, sh6, qca, and the practice problems
 `clifford_stab` (`k`, `seed`, optional `offset`, `max_weight`: P1, the random Clifford circuit read through a set of its output stabilizers with disjoint supports, every answer +1 or -1; `clifford_random`, read site by site, is kept for the records but cannot see a defect), `cluster_parity`, `kising_forward` (`L`, n <= 22), whose exact answers are recorded
 in the job's record at build time and scored by `psf-os result`.
+
+A built job's cost and edge-layer check (0.4.1), with your own per-CZ retention if you have one:
+
+```
+psf-os cost --job RUN/job [--r-low 0.993 --r-high 0.998] [--avoid avoid_edges.json] [--json cost.json]
+```
 
 ## Not yet
 
