@@ -29,7 +29,7 @@ Two readings of a built job, before it is sent, from the lab notebook's prototyp
 - The notebook's other two prototypes (all-to-all interactions by a swap network, a far CZ by mid-circuit
   measurement) stay in the notebook until they have been tried on a device.
 
-## 0.4.0 (unreleased)
+## 0.4.0 (2026-12-02)
 
 The checks made of the user's own circuit, and their read-back, are now the package psf-verify 0.1, on which psf-os
 depends. The computation is unchanged: psf-os's check modules keep their names and call psf-verify, psf-os's tests pass
