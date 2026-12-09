@@ -5,10 +5,10 @@ abstract: "A self-checking layer between a user's circuit and an IBM heavy-hex d
 type: software
 authors:
   - name: "TN Holdings"
-version: 0.4.0
-date-released: 2026-12-02
+version: 0.4.1
+date-released: 2026-12-09
 license: AGPL-3.0-only
-doi: 10.5281/zenodo.24746814
+doi: 10.5281/zenodo.25009519
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24211404
