@@ -22,6 +22,11 @@
                                                            --date D also reads the sentinel with them set aside
     psf-os gatehash --qpy FILE.qpy [...]                   a hash of the gate list (name, qubits, angles to 1e-10) that
                                                            does not change with Qiskit's QPY format (psf_os.gatehash)
+    psf-os cost --job JOB_DIR [--r-low X --r-high Y] [--avoid AVOID.json] [--json OUT.json]
+                                                           0.4.1: CZ, edges, length, seconds by the formula and, with
+                                                           your r, the whole-circuit and one-qubit retentions side by
+                                                           side; the edge-layer check (psf_os.cost, psf_os.layers).
+                                                           A reading, not a rule: no threshold
     psf-os repair2d --device DEV_DIR --ledger LEDGER.json --rule a|b --release expiry|early --out LOG.json
                     [--registry REG.json] [--now ISO]      the self-repair chain for the P6 patch (psf_os.repair2d):
                                                            confirmed exclusions, A's and B's copies, the log
@@ -125,6 +130,13 @@ def main(argv=None):
     rl.add_argument("--out", required=True)
     gh = sp.add_parser("gatehash")
     gh.add_argument("--qpy", nargs="+", required=True, help="QPY files (e.g. JOB_DIR/circuits.qpy, RUNS/*.qpy)")
+    cs = sp.add_parser("cost", help="0.4.1: the cost of a built job before it is sent, and the edge-layer check "
+                                    "(a reading, not a rule: psf_os.cost)")
+    cs.add_argument("--job", required=True)
+    cs.add_argument("--r-low", type=float, default=None, help="per-CZ retention, low end (yours; no default)")
+    cs.add_argument("--r-high", type=float, default=None, help="per-CZ retention, high end (yours; no default)")
+    cs.add_argument("--avoid", default=None, help="an avoid list (avoid_edges.json, or a JSON list of [a, b])")
+    cs.add_argument("--json", default=None)
     rp = sp.add_parser("repair2d")
     rp.add_argument("--device", required=True)
     rp.add_argument("--ledger", required=True)
@@ -316,6 +328,9 @@ def main(argv=None):
         from psf_os import gatehash as G
         print(json.dumps({f: G.qpy_hash(f) for f in a.qpy}, indent=1))
         return 0
+    if a.cmd == "cost":
+        from psf_os import cost as C
+        return C.main(a.job, a.r_low, a.r_high, a.avoid, a.json)
     if a.cmd == "entrance":
         return _entrance(a)
     return 2

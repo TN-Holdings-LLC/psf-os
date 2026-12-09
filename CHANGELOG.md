@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.4.1 (unreleased)
+
+Two readings of a built job, before it is sent, from the lab notebook's prototypes of 2026-12-09
+(`proto/arm-isa/` there). Nothing that builds, sends or scores a job changes; no existing command or job format changes.
+
+### Added
+
+- **`psf-os cost --job JOB_DIR [--r-low X --r-high Y] [--avoid AVOID.json] [--json OUT.json]`** (`psf_os.cost`): per
+  circuit and in all, the CZ count, the edges that take a CZ, the length in dt (from the device record's instruction
+  lengths), the most CZ on one qubit, and the seconds by the formula 2.6 + 2.69e-4 x circuits x shots, with and
+  without the delays the device charges. With a per-CZ retention r given by the user (low and high ends; there is no
+  default), two retentions side by side: the whole circuit's L = r^(2 N_cz) and one qubit's r^(its CZ). Which one to
+  read depends on what the job reads; for many CZ in parallel they are far apart. **A reading, not a rule:** it holds no
+  threshold and does not decide whether a job is sent. No quality number is read.
+- **The edge-layer form and check** (`psf_os.layers`): a circuit read as layers of CZ on the device's edges, each after
+  a slice of one-qubit operations; the check reads no qubit twice in a layer, every CZ on a working coupler, no CZ on an
+  avoided edge, no operation on a failed qubit. Circuits that branch on a mid-circuit measurement are not in the form,
+  on purpose: the check passes them as "outside the form (conditional operations): a separate road". The form holds no
+  classical control. `psf-os cost` shows the check in the same table (exit 1 only when a circuit fails the check).
+- `tests/test_cost_layers.py` (9 tests; one reads the notebook's record of the edge scan of 2026-12-07 when
+  `PSF_OS_NOTEBOOK` points to a notebook checkout, and gives the prototype's numbers again).
+
+### Not in 0.4.1
+
+- The notebook's other two prototypes (all-to-all interactions by a swap network, a far CZ by mid-circuit
+  measurement) stay in the notebook until they have been tried on a device.
+
 ## 0.4.0 (unreleased)
 
 The checks made of the user's own circuit, and their read-back, are now the package psf-verify 0.1, on which psf-os
