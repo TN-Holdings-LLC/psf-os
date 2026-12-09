@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.1 (unreleased)
+## 0.4.1 (2026-12-09)
 
 Two readings of a built job, before it is sent, from the lab notebook's prototypes of 2026-12-09
 (`proto/arm-isa/` there). Nothing that builds, sends or scores a job changes; no existing command or job format changes.
