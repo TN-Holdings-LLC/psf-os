@@ -32,6 +32,39 @@ MAX_WORK = 2 ** 20      # branches x 2^qubits held at once (after-2026-11-20: a 
 EPS = 1e-9
 
 
+class BoundExceeded(ValueError):
+    """0.4.2 (spec item 11): R5's simulation is over one of its bounds; the circuit is left unparked and the build
+    record says why. A ValueError, so callers that catch ValueError keep working."""
+
+
+class Unsupported(ValueError):
+    """0.4.2 (spec item 11): R5's simulation cannot take this circuit at all (for example a measurement inside a
+    conditional block, or a gate on more than two qubits above MAX_QUBITS)."""
+
+
+def _simulate_any(qc, stops):
+    """0.4.2: _simulate (state vectors) up to MAX_QUBITS active qubits; above, psf_os.mps.simulate (matrix product
+    states, the same branches and order) with the same MAX_WORK budget counted on the numbers the MPS holds (the
+    owner's decision of 2026-12-16 04:19 CET). Errors come as BoundExceeded or Unsupported."""
+    act = _active(qc)
+    try:
+        if len(act) <= MAX_QUBITS:
+            return _simulate(qc, stops)
+        from psf_os import mps
+        return mps.simulate(qc, stops, max_work=MAX_WORK, bound_error=BoundExceeded)
+    except (BoundExceeded, Unsupported):
+        raise
+    except ValueError as e:
+        raise (BoundExceeded if "above" in str(e) else Unsupported)(str(e)) from e
+
+
+def _rho(state, k, n):
+    """One qubit's reduced density matrix from a branch state: a state vector (as _reduced) or an MPS."""
+    if hasattr(state, "reduced"):
+        return state.reduced(k)
+    return _reduced(state.data, k, n)
+
+
 def _active(qc):
     from psf_os.feedforward import walk
     return sorted({q for n, qs in walk(qc) if n not in ("barrier", "delay") for q in qs})
@@ -259,7 +292,7 @@ def footprint_or_none(qc, span=True, conditionals=True):
 def exact_distribution(qc):
     """The exact distribution of qc's classical bits (branching over every measurement and reset; conditional blocks
     applied per branch), {bit string (clbit 0 rightmost): probability}. Up to MAX_QUBITS active qubits and MAX_WORK."""
-    branches, _ = _simulate(qc, ())
+    branches, _ = _simulate_any(qc, ())
     out = {}
     ncl = qc.num_clbits
     for p, _sv, bits in branches:
@@ -392,7 +425,7 @@ def _decide_always(qc):
     wins = _windows(f)
     if not wins:
         return f, wins, []
-    _, sim = _simulate(f, [w["start"] for w in wins])
+    _, sim = _simulate_any(f, [w["start"] for w in wins])
     act, pos = sim["act"], sim["pos"]
     plan = []
     for w in wins:
@@ -402,7 +435,7 @@ def _decide_always(qc):
             if q in w["involved"]:
                 continue
             k = pos[q]
-            if all(p < EPS or (abs(_reduced(sv.data, k, len(act))[1, 1].real - 1) < EPS) for p, sv, _ in brs):
+            if all(p < EPS or (abs(_rho(sv, k, len(act))[1, 1].real - 1) < EPS) for p, sv, _ in brs):
                 put.append(q)
         plan.append(dict(w, qubits=put))
     return f, wins, plan
@@ -480,7 +513,7 @@ def _decide_likely(qc, threshold=0.5):
     wins = _windows(f)
     if not wins:
         return f, wins, []
-    _, sim = _simulate(f, [w["start"] for w in wins])
+    _, sim = _simulate_any(f, [w["start"] for w in wins])
     act, pos = sim["act"], sim["pos"]
     n = len(act)
     plan = []
@@ -489,7 +522,7 @@ def _decide_likely(qc, threshold=0.5):
         for q in act:
             if q in w["involved"]:
                 continue
-            p1 = sum(p * float(_reduced(sv.data, pos[q], n)[1, 1].real) for p, sv, _ in sim["at"][w["start"]])
+            p1 = sum(p * float(_rho(sv, pos[q], n)[1, 1].real) for p, sv, _ in sim["at"][w["start"]])
             if p1 > threshold + 1e-9:
                 flip.append((q, p1))
         plan.append(dict(w, flip=flip))
