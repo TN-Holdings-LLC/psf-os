@@ -19,7 +19,11 @@ branch ran: for such a circuit the CZ count (and what follows from it) is an upp
 total line and the JSON say so ("upper bound (every branch counted)"). Such circuits are outside the edge-layer form, a
 separate road. The exit code is 1 only when a circuit fails the edge-layer check; the retentions never change it.
 
-    psf-os cost --job JOB_DIR [--r-low X --r-high Y] [--avoid avoid_edges.json] [--json OUT.json]
+    psf-os cost --job JOB_DIR [--r-low X --r-high Y] [--avoid avoid_edges.json | --avoid-per-circuit] [--kak]
+                [--json OUT.json]
+0.4.2: --avoid-per-circuit checks each circuit against its own run record's "listed" edges (spec item 12; one list
+per job stays the default); --kak prints beside each circuit the least CZ its two-qubit blocks need (spec item 13; the
+count R2 reads stays the CZ as written).
 """
 from __future__ import annotations
 
@@ -71,7 +75,38 @@ def _delay_dt(qc):
     return max(delay_per_qubit(qc).values(), default=0)
 
 
-def circuit_row(qc, dev, r=None, avoid=()):
+def least_cz_by_kak(qc):
+    """0.4.2 (spec item 13, beside only): the least number of CZ the circuit's two-qubit blocks need, block by block
+    (qiskit's Collect2qBlocks; each block's least CZ by the KAK (Weyl) decomposition). The count R2 reads is the CZ as
+    written; this number is printed beside it. None when the circuit holds control flow (blocks not collected there)."""
+    if qc.has_control_flow_op():
+        return None
+    from qiskit.circuit.library import CZGate
+    from qiskit.converters import circuit_to_dag
+    from qiskit.quantum_info import Operator
+    from qiskit.synthesis import TwoQubitBasisDecomposer
+    from qiskit.transpiler.passes import Collect2qBlocks
+    small = qc.remove_final_measurements(inplace=False)
+    small.data = [x for x in small.data if x.operation.name not in ("barrier", "delay", "measure", "reset")]
+    dag = circuit_to_dag(small)
+    p = Collect2qBlocks()
+    p.run(dag)
+    dec = TwoQubitBasisDecomposer(CZGate())
+    total = 0
+    for block in p.property_set["block_list"]:
+        qs = sorted({q for node in block for q in node.qargs}, key=lambda q: small.find_bit(q).index)
+        if len(qs) != 2 or not any(node.op.name == "cz" for node in block):
+            continue
+        from qiskit import QuantumCircuit
+        b = QuantumCircuit(2)
+        pos = {q: i for i, q in enumerate(qs)}
+        for node in block:
+            b.append(node.op, [pos[q] for q in node.qargs])
+        total += int(dec.num_basis_gates(Operator(b).data))
+    return total
+
+
+def circuit_row(qc, dev, r=None, avoid=(), kak=False):
     from psf_os.compiled import schedule
     cz, upper = _cz_ops(qc)
     per_q = {}
@@ -85,6 +120,8 @@ def circuit_row(qc, dev, r=None, avoid=()):
                cz_one_qubit=max(per_q.values(), default=0),
                length_dt=None if s is None or "missing" in s else s["length_dt"],
                delay_dt=_delay_dt(qc), cz_layers=len(lay.layers), layers=chk["result"], problems=chk["problems"])
+    if kak:
+        row["cz_least_by_kak"] = least_cz_by_kak(qc)
     if r is not None:
         lo, hi = r
         row["whole"] = [retention(row["cz"], lo), retention(row["cz"], hi)]
@@ -92,8 +129,12 @@ def circuit_row(qc, dev, r=None, avoid=()):
     return row
 
 
-def job_cost(circuits, dev, shots, r=None, avoid=()):
-    rows = [circuit_row(qc, dev, r, avoid) for qc in circuits]
+def job_cost(circuits, dev, shots, r=None, avoid=(), avoid_per_circuit=None, kak=False):
+    """avoid_per_circuit (0.4.2, spec item 12): a list, one avoid set per circuit, used in place of the one list."""
+    if avoid_per_circuit is not None and len(avoid_per_circuit) != len(circuits):
+        raise ValueError(f"{len(avoid_per_circuit)} avoid lists for {len(circuits)} circuits")
+    rows = [circuit_row(qc, dev, r, avoid_per_circuit[k] if avoid_per_circuit is not None else avoid, kak)
+            for k, qc in enumerate(circuits)]
     delay_s = sum(x["delay_dt"] for x in rows) * dev.dt if dev.dt else 0.0
     edges = set()
     for x in rows:
@@ -142,6 +183,8 @@ def lines(res):
             f"one qubit at most {x['cz_one_qubit']} CZ"
         if "whole" in x:
             s += f"; whole {x['whole'][0]:.2f}..{x['whole'][1]:.2f}, one qubit {x['one_qubit'][0]:.2f}..{x['one_qubit'][1]:.2f}"
+        if x.get("cz_least_by_kak") is not None:
+            s += f"; beside: least CZ by KAK {x['cz_least_by_kak']}"
         s += f"; layers {x['layers']}"
         if x["problems"]:
             s += f" ({x['problems'][0]})"
@@ -165,13 +208,28 @@ def lines(res):
     return out
 
 
-def main(job_dir, r_low=None, r_high=None, avoid_file=None, json_out=None):
+def avoid_from_records(job_dir, runs_dir=None):
+    """0.4.2 (spec item 12): per circuit, the edges its own run record lists ("listed", [] when none), from runs_dir
+    (default: the job folder's sibling runs/), in the job's circuit order."""
+    runs_dir = runs_dir or os.path.join(os.path.dirname(os.path.abspath(job_dir)), "runs")
+    man = json.load(open(os.path.join(job_dir, "manifest.json")))
+    out = []
+    for p in man["pubs"]:
+        rec = json.load(open(os.path.join(runs_dir, man["cells"][p["cell"]]["name"] + ".json")))
+        out.append([tuple(sorted(e)) for e in rec.get("listed", [])])
+    return out
+
+
+def main(job_dir, r_low=None, r_high=None, avoid_file=None, json_out=None, avoid_per_circuit=False, kak=False):
     if (r_low is None) != (r_high is None):
         raise SystemExit("cost: give both --r-low and --r-high, or neither")
+    if avoid_file and avoid_per_circuit:
+        raise SystemExit("cost: give --avoid (one list for the job) or --avoid-per-circuit, not both")
     r = (r_low, r_high) if r_low is not None else None
     avoid = Ly.avoid_pairs(json.load(open(avoid_file))) if avoid_file else ()
     circuits, dev, shots = load_job(job_dir)
-    res = job_cost(circuits, dev, shots, r, avoid)
+    per = avoid_from_records(job_dir) if avoid_per_circuit else None
+    res = job_cost(circuits, dev, shots, r, avoid, per, kak)
     for s in lines(res):
         print(s)
     if json_out:
