@@ -23,6 +23,7 @@
     psf-os gatehash --qpy FILE.qpy [...]                   a hash of the gate list (name, qubits, angles to 1e-10) that
                                                            does not change with Qiskit's QPY format (psf_os.gatehash)
     psf-os cost --job JOB_DIR [--r-low X --r-high Y] [--avoid AVOID.json | --avoid-per-circuit] [--kak] [--json OUT.json]
+    psf-os readout build | score | list ...        (0.4.2: the night's readout check, psf_os.readout)
                                                            0.4.1: CZ, edges, length, seconds by the formula and, with
                                                            your r, the whole-circuit and one-qubit retentions side by
                                                            side; the edge-layer check (psf_os.cost, psf_os.layers).
@@ -57,6 +58,11 @@ from psf_os import registry as R
 
 
 def main(argv=None):
+    import sys as _sys
+    av = list(_sys.argv[1:] if argv is None else argv)
+    if av[:1] == ["readout"]:                     # 0.4.2: psf-os readout build | score | list (psf_os.readout)
+        from psf_os import readout as R
+        return R.main(av[1:])
     p = argparse.ArgumentParser(prog="psf-os")
     sp = p.add_subparsers(dest="cmd", required=True)
     f = sp.add_parser("fetch")
