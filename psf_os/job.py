@@ -166,32 +166,66 @@ DELAY_LIMIT_US = 100.0     # [OWNER] the longest delay one circuit may hold (0.3
 TIME_UNITS = {"s": 1.0, "ms": 1e-3, "us": 1e-6, "ns": 1e-9, "ps": 1e-12}
 
 
+def _blocks(op):
+    """The blocks of a control-flow operation (none for any other operation), None branches left out."""
+    return [b for b in (getattr(op, "blocks", None) or ()) if b is not None]
+
+
+def _is_number(d):
+    import numbers
+    return isinstance(d, numbers.Real)
+
+
+def _has_time_delay(c):
+    for x in c.data:
+        op = x.operation
+        if op.name == "delay" and op.unit in TIME_UNITS:
+            return True
+        if any(_has_time_delay(b) for b in _blocks(op)):
+            return True
+    return False
+
+
+def _has_delay(c):
+    return any(x.operation.name == "delay" or any(_has_delay(b) for b in _blocks(x.operation)) for x in c.data)
+
+
+def _to_dt_one(c, dt, name):
+    from qiskit.circuit import Delay
+    n = c.copy_empty_like()
+    for x in c.data:
+        op = x.operation
+        if op.name == "delay" and op.unit in TIME_UNITS:
+            if not _is_number(op.duration):
+                raise ValueError(f"{name}: a delay whose length is an expression ({op.duration}); write it in dt")
+            k = float(op.duration) * TIME_UNITS[op.unit] / dt
+            if abs(k - round(k)) > 1e-6:
+                raise ValueError(f"{name}: a delay of {op.duration} {op.unit} is not a whole number of dt "
+                                 f"({dt:g} s)")
+            op = Delay(int(round(k)), unit="dt")
+        elif _blocks(op):
+            op = op.replace_blocks([None if b is None else _to_dt_one(b, dt, name) for b in op.blocks])
+        n.append(op, x.qubits, x.clbits)
+    return n
+
+
 def delays_to_dt(circuits, dt):
     """The circuits with every delay written in a unit of time (s, ms, us, ns, ps) rewritten in dt, the device's clock
     step: qiskit's QPY keeps a delay's duration but not its unit (2.5.2: a delay in us comes back as the same number of
     dt, one in s is refused), so a delay reaches the job file in dt or not at all. Without a dt in the device record a
     delay in a unit of time is refused (ValueError); delays already in dt are kept. A duration that is not a whole
-    number of dt (within 1e-6 of one) is refused. Circuits without such a delay are returned as they are."""
-    from qiskit.circuit import Delay
+    number of dt (within 1e-6 of one) is refused. Circuits without such a delay are returned as they are.
+    0.4.2: delays inside control-flow blocks (if_else, switch, for, while, box) are rewritten too (before 0.4.2 such a
+    delay kept its number and lost its unit in the job file)."""
     out = []
     for c in circuits:
-        if not any(x.operation.name == "delay" and x.operation.unit in TIME_UNITS for x in c.data):
+        if not _has_time_delay(c):
             out.append(c)
             continue
         if not dt:
             raise ValueError(f"{c.name}: a delay in a unit of time but the device record has no dt (fetch the device "
                              "with psf-os 0.3.2 or later, or write the delay in dt)")
-        n = c.copy_empty_like()
-        for x in c.data:
-            op = x.operation
-            if op.name == "delay" and op.unit in TIME_UNITS:
-                k = float(op.duration) * TIME_UNITS[op.unit] / dt
-                if abs(k - round(k)) > 1e-6:
-                    raise ValueError(f"{c.name}: a delay of {op.duration} {op.unit} is not a whole number of dt "
-                                     f"({dt:g} s)")
-                op = Delay(int(round(k)), unit="dt")
-            n.append(op, x.qubits, x.clbits)
-        out.append(n)
+        out.append(_to_dt_one(c, dt, c.name))
     return out
 
 
@@ -199,7 +233,7 @@ def delay_grid_problems(circuits, timing):
     """0.3.3rc1: the delays (in dt, top level and inside conditional blocks) that do not fit the device's time grid
     by its timing constraints (Device.timing): a length that is not a whole multiple of `granularity` or of
     `pulse_alignment`, or a non-zero length below `min_length`. [] without constraints (every record before 0.3.3rc1:
-    nothing is checked, as before)."""
+    nothing is checked, as before). 0.4.2: inside every kind of control-flow block, not only if_else."""
     con = (timing or {}).get("constraints") or {}
     if not con:
         return []
@@ -211,11 +245,9 @@ def delay_grid_problems(circuits, timing):
     def rec(c, k):
         for x in c.data:
             op = x.operation
-            if op.name == "if_else":
-                for b in op.blocks:
-                    if b is not None:
-                        rec(b, k)
-            elif op.name == "delay" and op.unit == "dt":
+            for b in _blocks(op):
+                rec(b, k)
+            if op.name == "delay" and op.unit == "dt" and _is_number(op.duration):
                 d = int(op.duration)
                 if d % g or d % a or (0 < d < m):
                     bad.append(dict(pub=k, dt=d))
@@ -224,18 +256,58 @@ def delay_grid_problems(circuits, timing):
     return bad
 
 
+def delay_per_qubit(c):
+    """0.4.2: {qubit index of c: its delay in dt}, every control-flow block opened. A branching block (if_else,
+    switch) adds per qubit its longest branch (one branch runs per shot: an upper bound of the wait; the owner's
+    choice of 2026-12-16, "max"); a for loop multiplies its body by its number of indices; a box adds its body; a while
+    loop holding a delay, or a delay whose length is an expression, is refused (ValueError: no known length)."""
+    tot = {}
+    for x in c.data:
+        op = x.operation
+        qs = [c.find_bit(q).index for q in x.qubits]
+        if op.name == "delay":
+            if op.unit != "dt":
+                raise ValueError(f"{c.name}: a delay in {op.unit}, not in dt (delays_to_dt first)")
+            if not _is_number(op.duration):
+                raise ValueError(f"{c.name}: a delay whose length is an expression ({op.duration})")
+            tot[qs[0]] = tot.get(qs[0], 0) + int(op.duration)
+            continue
+        bl = _blocks(op)
+        if not bl:
+            continue
+        if op.name == "while_loop":
+            if _has_delay(op.blocks[0]):
+                raise ValueError(f"{c.name}: a while loop holding a delay (its number of turns is not known before "
+                                 "the run)")
+            continue
+        subs = [{qs[j]: v for j, v in delay_per_qubit(b).items()} for b in bl]
+        add = {}
+        if op.name == "for_loop":
+            turns = len(op.params[0])
+            add = {q: v * turns for q, v in subs[0].items()}
+        elif op.name in ("if_else", "switch_case"):
+            for sub in subs:
+                for q, v in sub.items():
+                    add[q] = max(add.get(q, 0), v)
+        else:
+            for sub in subs:
+                for q, v in sub.items():
+                    add[q] = add.get(q, 0) + v
+        for q, v in add.items():
+            tot[q] = tot.get(q, 0) + v
+    return tot
+
+
 def delay_record(circuits, dt):
     """Per circuit holding a delay: its delay in dt (the longest sum over one qubit; every delay is in dt by
-    delays_to_dt) and, with a dt, in microseconds. Returns None when no circuit holds a delay."""
+    delays_to_dt) and, with a dt, in microseconds. Returns None when no circuit holds a delay.
+    0.4.2: control-flow blocks opened (delay_per_qubit); a circuit whose delays are all on the top level gets the entry
+    it had before."""
     per = []
     for k, c in enumerate(circuits):
-        tot = {}
-        for x in c.data:
-            if x.operation.name == "delay":
-                if x.operation.unit != "dt":
-                    raise ValueError(f"circuit {k}: a delay in {x.operation.unit}, not in dt (delays_to_dt first)")
-                q = c.find_bit(x.qubits[0]).index
-                tot[q] = tot.get(q, 0) + int(x.operation.duration)
+        if not _has_delay(c):
+            continue
+        tot = delay_per_qubit(c)
         if tot:
             m = max(tot.values())
             per.append(dict(pub=k, dt=m, us=round(m * dt * 1e6, 6) if dt else None))

@@ -65,13 +65,10 @@ def _cz_ops(qc):
 
 
 def _delay_dt(qc):
-    """The circuit's delay in dt: the longest sum over one qubit (top level), as psf_os.job.delay_record."""
-    tot = {}
-    for x in qc.data:
-        if x.operation.name == "delay" and x.operation.unit == "dt":
-            q = qc.find_bit(x.qubits[0]).index
-            tot[q] = tot.get(q, 0) + int(x.operation.duration)
-    return max(tot.values(), default=0)
+    """The circuit's delay in dt: the longest sum over one qubit, as psf_os.job.delay_record (0.4.2: control-flow
+    blocks opened, a branching block counted by its longest branch)."""
+    from psf_os.job import delay_per_qubit
+    return max(delay_per_qubit(qc).values(), default=0)
 
 
 def circuit_row(qc, dev, r=None, avoid=()):
