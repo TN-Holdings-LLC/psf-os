@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.4.2 (DRAFT, not released; the owner decides when, after the wall, echo and demon nights)
+
+From the lab notebook's prototypes of 2026-12-16 and 2026-12-17 (`proto/delays-time`, `proto/readout`, `proto/r5-mps`,
+`proto/spec-p3`) and the owner's decisions of 2026-12-16 (03:27 and 04:19 CET); the plan is the notebook's
+`notes/psfos_0.4.2_plan/README.md`. Every committed result re-scores the same (the notebook's `reproduce.py`).
+
+### Changed
+
+- **Delays inside control-flow blocks** (`psf_os.job`: `delays_to_dt`, `delay_record`, `delay_grid_problems`, new
+  `delay_per_qubit`; `psf_os.cost`): every block is opened (if_else, switch, for, while, box). A delay in a unit of
+  time inside a block is rewritten in dt (before, QPY kept its number and dropped its unit: "2 us" reached the job file
+  as 2 dt); it is held to the 100 µs limit and priced. A branching block counts, per qubit, its longest branch (one
+  branch runs per shot); a for loop multiplies its body; a while loop holding a delay is refused (no known length).
+  The grid check opens every kind of block. Circuits whose delays are all on the top level get what they had.
+- **The job's length limit** (`psf_os.job.assemble`): a job is refused when the charge formula (2.6 + 2.69e-4 x
+  circuits x shots, plus the delays) plus the device's margin exceeds max_seconds. Margins: ibm_fez 2 s, ibm_kingston
+  4 s, ibm_marrakesh 11 s, 11 s for any other device (the largest recorded charge above the formula, rounded up), or
+  from a file given with `margins=` (the notebook's `margins.json`). The manifest records the test (`limit`); the older
+  model (`qpu_seconds_model`) is kept beside. The refusal's message names the formula and the margin.
+
+### Added
+
+- **`psf-os readout build | score | list`** (`psf_os.readout`): the small readout job (|0...0> and |1...1> on every
+  working qubit), its per-qubit shares and the qubits below 0.90, and a scan's avoid list with reason e added. Rule (e)
+  was written after data were seen: for placing circuits only. Paths written are never absolute.
+- **R5 above 14 active qubits** (`psf_os.mps`, `psf_os.footprint._simulate_any`): the wait-parking decision runs on
+  matrix product states (exact; the same branches as the state vector) when a circuit has more than 14 active qubits,
+  within the same 2^20 budget counted on the numbers the MPS holds. Up to 14 the state vector is used as before
+  (`_simulate` and `_reduced` unchanged, so psf-verify 0.1's copies stay the same).
+- **Two kinds of stop** (`psf_os.footprint.BoundExceeded`, `Unsupported`, both ValueError).
+- **`psf_os.keys`**: the count-key rule (spaces removed, the rightmost character classical bit 0, over every register);
+  psf-os's readers already read keys this way.
+- **`psf-os cost --avoid-per-circuit`** (each circuit against its own run record's listed edges) and **`--kak`** (the
+  least CZ per two-qubit block by the KAK decomposition, printed beside the count as written).
+- Tests: `test_delays_control_flow.py` (11), `test_limit_margin.py` (4), `test_r5_mps.py` (5), `test_keys_cost_042.py`
+  (4), `test_readout_042.py` (4). `test_m6_sentinel.py`: the refusal's expected message (it still refuses at 60 s).
+
 ## 0.4.1 (2026-12-09)
 
 Two readings of a built job, before it is sent, from the lab notebook's prototypes of 2026-12-09
