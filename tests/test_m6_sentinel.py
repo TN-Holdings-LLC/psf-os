@@ -96,7 +96,7 @@ def test_s5_time_model_cap_stops_the_assembly(tmp_path):
     job = dict(kind="sh6", n=20, D=6, shots=20000)  # 8 user circuits: 46.5 s; with the 4 sentinel circuits: 68.2 s
     ok = P.plan(dev, job, fresh(dev, now), str(tmp_path / "a"), now, sentinels=False)
     assert ok["user_job"]["qpu_seconds_model"] <= 60
-    with pytest.raises(RuntimeError, match="time model"):
+    with pytest.raises(RuntimeError, match="over 60 s"):   # 0.4.2: the charge formula plus the margin is tested
         P.plan(dev, job, fresh(dev, now), str(tmp_path / "b"), now)
 
 

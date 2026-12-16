@@ -314,7 +314,38 @@ def delay_record(circuits, dt):
     return per or None
 
 
-def assemble(dev, runs, out, max_seconds=60, extra=None, build=None, allow_long_delay=False, compiled=None):
+DEFAULT_MARGINS = {"ibm_fez": 2, "ibm_kingston": 4, "ibm_marrakesh": 11}   # [OWNER] 2026-12-16 04:19 CET (seconds)
+NO_RECORD_MARGIN = 11            # [OWNER] a device with no record
+
+
+def load_margins(margins=None):
+    """The per-device margins of the limit: None -> DEFAULT_MARGINS; a dict {device: seconds}; or the path of a JSON
+    file holding {"margins": {...}} (the notebook's proto/delays-time/margins.json) or the dict itself."""
+    if margins is None:
+        return dict(DEFAULT_MARGINS)
+    if isinstance(margins, (str, os.PathLike)):
+        doc = json.load(open(margins))
+        margins = doc.get("margins", doc)
+    return {k: v for k, v in margins.items() if k != "no record"} | (
+        {"no record": margins["no record"]} if "no record" in margins else {})
+
+
+def margin_for(device_name, margins=None):
+    m = load_margins(margins)
+    return m.get(device_name, m.get("no record", NO_RECORD_MARGIN))
+
+
+def limit_seconds(n_circuits, shots, delay_seconds, device_name, margins=None):
+    """0.4.2 (the owner's decisions of 2026-12-14 and 2026-12-16): the limit is tested on the charge formula plus the
+    device's margin; qpu_seconds (the older model) stays beside in the manifest."""
+    from psf_os.cost import seconds_formula
+    f = seconds_formula(n_circuits, shots, delay_seconds)
+    m = margin_for(device_name, margins)
+    return dict(seconds_formula=round(f, 2), margin=m, tested=round(f + m, 2))
+
+
+def assemble(dev, runs, out, max_seconds=60, extra=None, build=None, allow_long_delay=False, compiled=None,
+             margins=None):
     """One job folder from every valid record in `runs`: circuits.qpy (in record order, references after the echo
     points) and manifest.json (cells, pubs, shots, the device record). Refuses an over-long job by the time model.
     v0.2 prototype (2026-11-18): the manifest also records the build environment (env, build_env()) and any `extra`
@@ -368,14 +399,17 @@ def assemble(dev, runs, out, max_seconds=60, extra=None, build=None, allow_long_
         raise RuntimeError(f"{len(grid)} delay(s) off the device's time grid {dev.timing['constraints']} (the first: "
                            f"{w['dt']} dt in circuit {w['pub']}): write the delay as a multiple of the granularity")
     seconds = qpu_seconds(len(circuits), shots, delay_s)
-    if seconds > max_seconds:
+    lim = limit_seconds(len(circuits), shots, delay_s, dev.name, margins)
+    if lim["tested"] > max_seconds:
         import math
-        per = qpu_seconds(1, shots) - 3.0
-        fit = int(max(0, (max_seconds - 3.0) // per)) if per > 0 else 0
-        raise RuntimeError(f"the job is {seconds:.1f} s by the time model, over {max_seconds} s: {len(circuits)} "
-                           f"circuits at {shots} shots ({per:.2f} s each + 3 s per job); {fit} fit in {max_seconds} s. "
-                           f"Use --max-seconds {math.ceil(seconds)} or fewer circuits (run2d: each user circuit adds "
-                           f"three, itself, its floor and its mirror; the ring sentinel adds four)")
+        from psf_os.cost import SECONDS
+        per = SECONDS[1] * shots
+        fit = int(max(0, (max_seconds - SECONDS[0] - lim["margin"]) // per)) if per > 0 else 0
+        raise RuntimeError(f"the job is {lim['tested']:.1f} s by the charge formula plus {dev.name}'s margin of "
+                           f"{lim['margin']} s ({lim['seconds_formula']:.1f} s + {lim['margin']} s), over {max_seconds} s: "
+                           f"{len(circuits)} circuits at {shots} shots; {fit} fit in {max_seconds} s. Use --max-seconds "
+                           f"{math.ceil(lim['tested'])} or fewer circuits (the older model gives {seconds:.1f} s; run2d: "
+                           f"each user circuit adds three, itself, its floor and its mirror; the ring sentinel adds four)")
     os.makedirs(out)
     with open(os.path.join(out, "circuits.qpy"), "wb") as f:
         qpy.dump(circuits, f)
@@ -385,6 +419,8 @@ def assemble(dev, runs, out, max_seconds=60, extra=None, build=None, allow_long_
                circuits_sha256=sha256_file(os.path.join(out, "circuits.qpy")),
                qpy_sha256=sha256_file(os.path.join(out, "circuits.qpy")),  # the key TOQB s2rc_device submit checks
                qpu_seconds_model=round(seconds, 1),
+               limit=dict(lim, max_seconds=max_seconds, rule="charge formula + the device's margin <= max_seconds "
+                          "(psf-os 0.4.2)"),
                stay=True,  # placed for this device's registry: TOQB's submit never moves it (TOQB job_stays)
                roles={c["name"]: c["role"] for c in cells},  # which cells are the user's, which are sentinels
                user_pubs=[k for k, p in enumerate(pubs) if cells[p["cell"]]["role"] == "user"])
