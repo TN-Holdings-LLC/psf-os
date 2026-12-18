@@ -5,6 +5,8 @@
 
 A self-checking layer between a user's circuit and an IBM heavy-hex device, without the calibration map.
 
+psf-os is not affiliated with or endorsed by the Python Software Foundation.
+
 **In three lines.**
 - Circuits of up to 153 qubits (the kicked Ising model of IBM's 2023 utility experiment, up to 1,360 CZ) came back
   within 0.05 of the exact answer to t = 8 at theta 0.8 and 1.0 on ibm_fez and ibm_marrakesh, with no error
