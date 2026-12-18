@@ -19,8 +19,8 @@ This file is not part of the sdist or the wheel.
 ## The release, in order
 
 1. psf-verify is on PyPI (its own `publish.yml`).
-2. If psf-verify was published as 0.1.1, `tests.yml`'s install step names `v0.1.1` (or the step goes, once pip can
-   find psf-verify on PyPI).
+2. psf-verify goes out as **0.1.1** (the owner, 2026-12-18 04:22 CET); `tests.yml`'s install step names `v0.1.1` (the
+   step can go once pip finds psf-verify on PyPI).
 3. `pypi-0.4.2` is merged with the 0.4.2 release commit (version, CHANGELOG date, CITATION, .zenodo.json) into main;
    the tag `v0.4.2` is pushed; the workflow publishes to TestPyPI; after a look at
    https://test.pypi.org/p/psf-os the `pypi` environment's approval lets it publish to PyPI.
@@ -37,8 +37,27 @@ pip install "psf-os[sim]"
 ```
 
 (`POC/quickstart.py` is not in the package; the Quick start then needs the repository for it, or the sentence says
-where to take it from.) On PyPI the README's links into the repository (for example `POC/`) do not resolve; making them
-absolute (`https://github.com/TN-Holdings-LLC/psf-os/blob/main/...`) at the release is a choice for the owner.
+where to take it from.)
+
+## The README's links are absolute (done on 2026-12-18, home's recommendation, the owner's decision of 04:22 CET)
+
+So that the PyPI page's links work, the README's links into the repository point at GitHub's main branch, and its
+in-page anchors at the GitHub page's sections. The README also says, after its first paragraph: "psf-os is not
+affiliated with or endorsed by the Python Software Foundation." (the workplace VS's commit of 2026-12-18, picked onto
+this branch).
+
+- `POC/` -> https://github.com/TN-Holdings-LLC/psf-os/tree/main/POC
+- `CITATION.cff` -> https://github.com/TN-Holdings-LLC/psf-os/blob/main/CITATION.cff
+- `CHANGELOG.md` -> https://github.com/TN-Holdings-LLC/psf-os/blob/main/CHANGELOG.md
+- `CHANGELOG.md` -> https://github.com/TN-Holdings-LLC/psf-os/blob/main/CHANGELOG.md
+- `CHANGELOG.md` -> https://github.com/TN-Holdings-LLC/psf-os/blob/main/CHANGELOG.md
+- `CHANGELOG.md` -> https://github.com/TN-Holdings-LLC/psf-os/blob/main/CHANGELOG.md
+- `#first-device-results-practice-problems-through-the-user-entrance-2026-11-04` -> https://github.com/TN-Holdings-LLC/psf-os#first-device-results-practice-problems-through-the-user-entrance-2026-11-04
+- `#reproduce` -> https://github.com/TN-Holdings-LLC/psf-os#reproduce
+- `#releases` -> https://github.com/TN-Holdings-LLC/psf-os#releases
+- `#the-cost-before-sending-and-edge-layers-041` -> https://github.com/TN-Holdings-LLC/psf-os#the-cost-before-sending-and-edge-layers-041
+- `#the-checks-live-in-psf-verify-04` -> https://github.com/TN-Holdings-LLC/psf-os#the-checks-live-in-psf-verify-04
+
 
 ## Checked at the workplace on 2026-12-18 (no upload, no login)
 

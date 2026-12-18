@@ -25,7 +25,7 @@ psf-os is not affiliated with or endorsed by the Python Software Foundation.
   (151-153 qubits; worst difference on fez 0.023).
 - **Device user's number:** theta 0.4 misses by -0.06 to -0.07 from t = 4 on both devices (t = 2 agrees); in the 33-qubit chain the one site that
   carries the signal falls behind with depth (0.30 against 0.41 at t = 16); one day on two devices, the spread from day
-  to day not measured yet. Details: [First device results](#first-device-results-practice-problems-through-the-user-entrance-2026-11-04).
+  to day not measured yet. Details: [First device results](https://github.com/TN-Holdings-LLC/psf-os#first-device-results-practice-problems-through-the-user-entrance-2026-11-04).
 
 **Quick start** (Python 3.11 or later; no IBM account; on Windows activate with `venv\Scripts\activate`). psf-os 0.4
 depends on [psf-verify](https://github.com/TN-Holdings-LLC/psf-verify) 0.1, which is not on PyPI yet; install both from
@@ -39,10 +39,10 @@ python psf-os/POC/quickstart.py OUT        # OUT: a new folder for the output
 31 s on an 8-CPU and 62 s on a 2-CPU Linux machine (measured 2026-12-01 with 0.3.3; with 0.4.0, 36 s on 4 vCPUs on
 2026-12-02; a slower PC can take several times longer): it
 plants two faulty couplers in a simulated FakeFez, finds them, places rings around them and writes `OUT/summary.json`.
-Simulation only, not a device result. To re-score the device records yourself: [Reproduce](#reproduce).
+Simulation only, not a device result. To re-score the device records yourself: [Reproduce](https://github.com/TN-Holdings-LLC/psf-os#reproduce).
 
 **Proof of concept:** to evaluate psf-os on your own computation (a five-minute fake-device run, the device numbers,
-the request form), see [`POC/`](POC/).
+the request form), see [`POC/`](https://github.com/TN-Holdings-LLC/psf-os/tree/main/POC).
 
 It places a circuit by formula (a ring by the rule, a 2D circuit by translation of its own pattern), with no search:
 a 2D pattern lands edge for edge on the device's couplers, so no SWAP is added (a pattern that does not fit is refused,
@@ -52,7 +52,7 @@ of the user's own circuit to the same job (a floor, a mirror, a ring sentinel), 
 and returns an answer card. It does not read a calibration quality number: it uses the coupling graph and the
 elements marked as failed.
 
-**Status.** 0.4.1 (2026-12-09); the release history is under [Releases](#releases). Every device result below was
+**Status.** 0.4.1 (2026-12-09); the release history is under [Releases](https://github.com/TN-Holdings-LLC/psf-os#releases). Every device result below was
 declared (hash and time locked in git) before its data existed; the records live in
 [psf-os-lab-notebook](https://github.com/TN-Holdings-LLC/psf-os-lab-notebook).
 
@@ -161,7 +161,7 @@ Papers 1 to 6 are also listed, with their earlier versions, in
 | 1 (v2) | 2026-09-26 | Ordering Sensitivity in Subgraph-Isomorphism Layout Search | [10.5281/zenodo.22977930](https://doi.org/10.5281/zenodo.22977930) |
 
 **Cite as:** TN Holdings (2026). psf-os (version 0.3.3). Zenodo. [doi:10.5281/zenodo.24496267](https://doi.org/10.5281/zenodo.24496267)
-(every version: [doi:10.5281/zenodo.24211404](https://doi.org/10.5281/zenodo.24211404)); metadata in [`CITATION.cff`](CITATION.cff).
+(every version: [doi:10.5281/zenodo.24211404](https://doi.org/10.5281/zenodo.24211404)); metadata in [`CITATION.cff`](https://github.com/TN-Holdings-LLC/psf-os/blob/main/CITATION.cff).
 
 ## Reproduce
 
@@ -206,7 +206,7 @@ Versions behind each result: [`results/ENVIRONMENT.md`](https://github.com/TN-Ho
 | `psf_os.loop` | a night of rounds: each round's scores choose the next round's prescription (R1 overshoot, R2 frames, the rungs +M then +F, R3 stop-loss), a ledger used only on the same device with the same calibration time, the device path end to end (fetch, submit, collect, zip), `resume` without a second submission, `verify` from the records |
 
 The experiment a loop runs is given from outside (circuits, scores, the first rule); the lab notebook's `gpu/os_loop.py`
-is the one used for the RUS chain. Changes in [`CHANGELOG.md`](CHANGELOG.md).
+is the one used for the RUS chain. Changes in [`CHANGELOG.md`](https://github.com/TN-Holdings-LLC/psf-os/blob/main/CHANGELOG.md).
 
 ## The circuit as sent, checked (0.3.3)
 
@@ -314,12 +314,12 @@ FF.build(dev, items, out, declared="a164fc5")  # refused: the declared psf-os di
 
 0.4.1 (2026-12-09): two readings of a built job before it is sent, `psf-os cost` (CZ, edges, length, seconds, and two
 retentions side by side when the user gives a per-CZ retention; a reading, not a rule) and the edge-layer check;
-nothing that builds, sends or scores a job changes; see [The cost before sending, and edge layers](#the-cost-before-sending-and-edge-layers-041)
-and [`CHANGELOG.md`](CHANGELOG.md).
+nothing that builds, sends or scores a job changes; see [The cost before sending, and edge layers](https://github.com/TN-Holdings-LLC/psf-os#the-cost-before-sending-and-edge-layers-041)
+and [`CHANGELOG.md`](https://github.com/TN-Holdings-LLC/psf-os/blob/main/CHANGELOG.md).
 
 0.4.0 (2026-12-02): the checks moved to psf-verify 0.1, on which psf-os now depends; psf-os's check modules keep their
 names and call it (the same computation; every committed result reproduced with psf-os 0.4 and psf-verify 0.1);
-see [The checks live in psf-verify](#the-checks-live-in-psf-verify-04) and [`CHANGELOG.md`](CHANGELOG.md).
+see [The checks live in psf-verify](https://github.com/TN-Holdings-LLC/psf-os#the-checks-live-in-psf-verify-04) and [`CHANGELOG.md`](https://github.com/TN-Holdings-LLC/psf-os/blob/main/CHANGELOG.md).
 
 0.3.3 (2026-11-24): the parking checked in the compiled circuit, the
 waits and the fences' cost recorded, lengths of time in the device record, delays on the device's time grid, and the
@@ -327,7 +327,7 @@ loop paired by default on the device; see the sections above. A candidate is nam
 released. 0.3.3 includes 0.3.2 (2026-11-23; tagged, not released on its own): dt in the device record, delays in dt and µs with a limit, and the delays
 priced in the time model. Before it: 0.3.1 (2026-11-22): the likely value of a
 waiting qubit parked in |0> by default (behind a partial fence), on top of 0.3.0's parking, paired loop and
-replay; changes in [`CHANGELOG.md`](CHANGELOG.md). Before it: 0.3.0 (2026-11-21; parking, the paired loop,
+replay; changes in [`CHANGELOG.md`](https://github.com/TN-Holdings-LLC/psf-os/blob/main/CHANGELOG.md). Before it: 0.3.0 (2026-11-21; parking, the paired loop,
 replay) and 0.2.0 (2026-11-19; real-time control, the build rules and the compounding loop). Archived on Zenodo:
 every release
 [10.5281/zenodo.24211404](https://doi.org/10.5281/zenodo.24211404) (resolves to the latest), 0.1.1
