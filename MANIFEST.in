@@ -1,0 +1,6 @@
+# The sdist carries what the reader needs beside the package (as psf-verify's): the changelog, the citation file and
+# the contribution notes, the docs and the examples. setuptools adds tests/test_*.py by itself (as for psf-verify);
+# POC/ and vs_check/ stay in the repository only.
+include CHANGELOG.md CITATION.cff CONTRIBUTING.md
+recursive-include docs *.md
+recursive-include examples *.py *.json *.md

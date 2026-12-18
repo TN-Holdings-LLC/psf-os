@@ -6,14 +6,36 @@ build-backend = "setuptools.build_meta"
 name = "psf-os"
 version = "0.4.2"
 description = "A self-checking layer between a user's circuit and an IBM heavy-hex device, without the calibration map"
+readme = "README.md"
 license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
+authors = [{ name = "TN Holdings" }]
+keywords = ["quantum computing", "IBM Heron", "heavy-hex", "qubit placement", "verification", "mirror circuits", "qiskit"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Physics",
+]
 dependencies = ["numpy>=2.4", "qiskit>=2.6", "psf-verify==0.1.*"]
 
 [project.optional-dependencies]
 sim = ["qiskit-aer", "qiskit-ibm-runtime"]
 test = ["pytest"]
 tn = ["quimb", "cotengra"]          # psf_os.exact_tn; kahypar (optional) gives better contraction orders
+
+[project.urls]
+Repository = "https://github.com/TN-Holdings-LLC/psf-os"
+"Lab notebook" = "https://github.com/TN-Holdings-LLC/psf-os-lab-notebook"
+Changelog = "https://github.com/TN-Holdings-LLC/psf-os/blob/main/CHANGELOG.md"
+"Zenodo (all versions)" = "https://doi.org/10.5281/zenodo.24211404"
+Papers = "https://github.com/TN-Holdings-LLC/psf-os#papers"
 
 [project.scripts]
 psf-os = "psf_os.cli:main"

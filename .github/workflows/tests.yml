@@ -1,0 +1,37 @@
+# Tests without the lab notebook, on Python 3.11, 3.12 and 3.13 (the tests that read the notebook skip themselves when
+# TOQB_DIR / PSF_OS_NOTEBOOK are unset; the slow ones are left to the full local run). DRAFT, 2026-12-18 (pypi-0.4.2).
+# Until psf-verify is on PyPI it is installed from its repository at the tag psf-os depends on; after psf-verify 0.1.x
+# is on PyPI, the first install step can go (pip finds it from psf-os's dependencies).
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    env:
+      OPENBLAS_CORETYPE: Haswell
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install psf-verify (from its repository until it is on PyPI)
+        run: python -m pip install "psf-verify @ git+https://github.com/TN-Holdings-LLC/psf-verify@v0.1.0"
+      - name: Install psf-os
+        run: python -m pip install ".[test,sim]"
+      - name: Tests (no notebook, not the slow ones)
+        run: python -m pytest -q -m "not slow" tests
+      - name: The command line answers
+        run: psf-os --help
