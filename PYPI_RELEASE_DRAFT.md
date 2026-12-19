@@ -12,9 +12,9 @@ This file is not part of the sdist or the wheel.
   (setuptools adds `tests/test_*.py` by itself; `POC/` and `vs_check/` stay in the repository).
 - `.github/workflows/tests.yml`: the tests on push and pull request (Python 3.11 to 3.13, no notebook, not the slow
   ones, `OPENBLAS_CORETYPE=Haswell`); psf-verify from its repository at `v0.1.0` until it is on PyPI.
-- `.github/workflows/publish.yml`: on a `v*` tag, build (and `twine check --strict`), then TestPyPI (environment
-  `testpypi`), then PyPI (environment `pypi`), each publishing job with `id-token: write`, by
-  `pypa/gh-action-pypi-publish@release/v1`.
+- `.github/workflows/publish.yml`: on a `v*` tag, build (and `twine check --strict`), then PyPI (environment `pypi`),
+  the publishing job with `id-token: write`, by `pypa/gh-action-pypi-publish@release/v1`. No TestPyPI step (the
+  owner, 2026-12-19); the checks before the tag are the local build installed in a new environment.
 
 ## The release, in order
 
@@ -22,8 +22,7 @@ This file is not part of the sdist or the wheel.
 2. psf-verify goes out as **0.1.1** (the owner, 2026-12-18 04:22 CET); `tests.yml`'s install step names `v0.1.1` (the
    step can go once pip finds psf-verify on PyPI).
 3. `pypi-0.4.2` is merged with the 0.4.2 release commit (version, CHANGELOG date, CITATION, .zenodo.json) into main;
-   the tag `v0.4.2` is pushed; the workflow publishes to TestPyPI; after a look at
-   https://test.pypi.org/p/psf-os the `pypi` environment's approval lets it publish to PyPI.
+   the tag `v0.4.2` is pushed; the `pypi` environment's approval lets the workflow publish to PyPI.
 
 ## After it is on PyPI (not before): the README
 

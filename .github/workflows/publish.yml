@@ -1,7 +1,9 @@
-# Build and publish to TestPyPI, then PyPI, when a version tag (v*) is pushed. Trusted Publishing: no API token is
-# stored; each publishing job gets a short-lived OIDC token (permissions: id-token: write, set per job). The PyPI and
-# TestPyPI projects must name this repository, this file (publish.yml) and the environment (pypi / testpypi) as their
-# trusted publisher; the GitHub environment "pypi" should require a manual approval. DRAFT, 2026-12-18 (pypi-0.4.2),
+# Build and publish to PyPI when a version tag (v*) is pushed. Trusted Publishing: no API token is stored; the
+# publishing job gets a short-lived OIDC token (permissions: id-token: write, set on the job). The PyPI project names
+# this repository, this file (publish.yml) and the environment (pypi) as its trusted publisher (registered as pending
+# by the owner on 2026-12-19). No TestPyPI step (the owner, 2026-12-19): the checks are made before the tag, on a
+# local build installed in a new environment. The GitHub environment "pypi" should require a manual approval.
+# DRAFT, 2026-12-18 (pypi-0.4.2), changed 2026-12-19 (home);
 # after packaging.python.org's guide "Publishing package distribution releases using GitHub Actions CI/CD workflows".
 # psf-verify 0.1.x must be on PyPI first (psf-os depends on it).
 name: publish
@@ -35,27 +37,9 @@ jobs:
           name: python-package-distributions
           path: dist/
 
-  publish-to-testpypi:
-    name: Publish to TestPyPI
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: testpypi
-      url: https://test.pypi.org/p/psf-os
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v6
-        with:
-          name: python-package-distributions
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          repository-url: https://test.pypi.org/legacy/
-
   publish-to-pypi:
     name: Publish to PyPI
-    needs: publish-to-testpypi
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: pypi
