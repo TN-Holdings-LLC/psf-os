@@ -11,7 +11,7 @@ This file is not part of the sdist or the wheel.
 - `MANIFEST.in`: the changelog, citation and contribution notes, `docs/*.md` and `examples/` in the sdist
   (setuptools adds `tests/test_*.py` by itself; `POC/` and `vs_check/` stay in the repository).
 - `.github/workflows/tests.yml`: the tests on push and pull request (Python 3.11 to 3.13, no notebook, not the slow
-  ones, `OPENBLAS_CORETYPE=Haswell`); psf-verify from its repository at `v0.1.0` until it is on PyPI.
+  ones, `OPENBLAS_CORETYPE=Haswell`); psf-verify from its repository at `v0.1.1` until it is on PyPI.
 - `.github/workflows/publish.yml`: on a `v*` tag, build (and `twine check --strict`), then PyPI (environment `pypi`),
   the publishing job with `id-token: write`, by `pypa/gh-action-pypi-publish@release/v1`. No TestPyPI step (the
   owner, 2026-12-19); the checks before the tag are the local build installed in a new environment.
