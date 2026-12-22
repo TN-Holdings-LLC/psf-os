@@ -1,7 +1,7 @@
 # Tests without the lab notebook, on Python 3.11, 3.12 and 3.13 (the tests that read the notebook skip themselves when
 # TOQB_DIR / PSF_OS_NOTEBOOK are unset; the slow ones are left to the full local run). DRAFT, 2026-12-18 (pypi-0.4.2).
-# Until psf-verify is on PyPI it is installed from its repository at the tag v0.1.1 (which exists once psf-verify 0.1.1 is
-# released, before psf-os 0.4.2); after psf-verify is on PyPI, that step can go (pip finds it from psf-os's dependencies).
+# psf-verify is installed from PyPI at 0.1.1 (on PyPI since 2026-12-21; changed 2026-12-22 from the git tag v0.1.1).
+# The step names the version on purpose: the tests run against the psf-verify that psf-os 0.4.2 is released with.
 name: tests
 
 on:
@@ -27,8 +27,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install psf-verify (from its repository until it is on PyPI; 0.1.1, the owner's decision of 2026-12-18)
-        run: python -m pip install "psf-verify @ git+https://github.com/TN-Holdings-LLC/psf-verify@v0.1.1"
+      - name: Install psf-verify (from PyPI; 0.1.1, the owner's decision of 2026-12-18)
+        run: python -m pip install "psf-verify==0.1.1"
       - name: Install psf-os
         run: python -m pip install ".[test,sim]"
       - name: Tests (no notebook, not the slow ones)

@@ -6,6 +6,8 @@
 # DRAFT, 2026-12-18 (pypi-0.4.2), changed 2026-12-19 (home);
 # after packaging.python.org's guide "Publishing package distribution releases using GitHub Actions CI/CD workflows".
 # psf-verify 0.1.x must be on PyPI first (psf-os depends on it).
+# 2026-12-22: upload-artifact v5 -> v6 and download-artifact v6 -> v7, the first majors whose release notes say they run
+# on Node.js 24 (Node 20 warning in the 12-21 psf-verify publish run; GitHub retired Node 20 on runners, 2026-09-23).
 name: publish
 
 on:
@@ -32,7 +34,7 @@ jobs:
           python -m pip install build twine
           python -m build
           python -m twine check --strict dist/*
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: python-package-distributions
           path: dist/
@@ -47,7 +49,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v7
         with:
           name: python-package-distributions
           path: dist/
