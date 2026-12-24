@@ -27,13 +27,13 @@ psf-os is not affiliated with or endorsed by the Python Software Foundation.
   carries the signal falls behind with depth (0.30 against 0.41 at t = 16); one day on two devices, the spread from day
   to day not measured yet. Details: [First device results](https://github.com/TN-Holdings-LLC/psf-os#first-device-results-practice-problems-through-the-user-entrance-2026-11-04).
 
-**Quick start** (Python 3.11 or later; no IBM account; on Windows activate with `venv\Scripts\activate`). psf-os 0.4
-depends on [psf-verify](https://github.com/TN-Holdings-LLC/psf-verify) 0.1, which is not on PyPI yet; install both from
-their repositories:
+**Quick start** (Python 3.11 or later; no IBM account; on Windows activate with `venv\Scripts\activate`). psf-os is
+on PyPI and depends on [psf-verify](https://github.com/TN-Holdings-LLC/psf-verify) 0.1, which pip installs with it; the
+quick-start script is in the repository (it is not in the package):
 ```
 python -m venv venv && . venv/bin/activate
-git clone --branch v0.1.1 https://github.com/TN-Holdings-LLC/psf-verify && git clone --branch v0.4.2 https://github.com/TN-Holdings-LLC/psf-os
-pip install ./psf-verify "./psf-os[sim]"
+pip install "psf-os[sim]"
+git clone --branch v0.4.2 https://github.com/TN-Holdings-LLC/psf-os
 python psf-os/POC/quickstart.py OUT        # OUT: a new folder for the output
 ```
 31 s on an 8-CPU and 62 s on a 2-CPU Linux machine (measured 2026-12-01 with 0.3.3; with 0.4.0, 36 s on 4 vCPUs on
@@ -168,8 +168,7 @@ Papers 1 to 6 are also listed, with their earlier versions, in
 Three levels, from the cheapest. Each needs psf-os and a checkout of [psf-os-lab-notebook](https://github.com/TN-Holdings-LLC/psf-os-lab-notebook), where the records live.
 
 ```
-git clone --branch v0.1.1 https://github.com/TN-Holdings-LLC/psf-verify && git clone --branch v0.4.2 https://github.com/TN-Holdings-LLC/psf-os
-pip install ./psf-verify "./psf-os[sim]"
+pip install "psf-os[sim]"
 git clone https://github.com/TN-Holdings-LLC/psf-os-lab-notebook && cd psf-os-lab-notebook
 ```
 
