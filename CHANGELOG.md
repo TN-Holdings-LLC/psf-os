@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.2 (DRAFT, not released; the owner decides when, after the wall, echo and demon nights)
+## 0.4.2 (2026-12-25; after the wall, echo and demon nights)
 
 From the lab notebook's prototypes of 2026-12-16 and 2026-12-17 (`proto/delays-time`, `proto/readout`, `proto/r5-mps`,
 `proto/spec-p3`) and the owner's decisions of 2026-12-16 (03:27 and 04:19 CET); the plan is the notebook's

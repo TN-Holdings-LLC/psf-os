@@ -32,7 +32,7 @@ depends on [psf-verify](https://github.com/TN-Holdings-LLC/psf-verify) 0.1, whic
 their repositories:
 ```
 python -m venv venv && . venv/bin/activate
-git clone --branch v0.1.0 https://github.com/TN-Holdings-LLC/psf-verify && git clone --branch v0.4.1 https://github.com/TN-Holdings-LLC/psf-os
+git clone --branch v0.1.1 https://github.com/TN-Holdings-LLC/psf-verify && git clone --branch v0.4.2 https://github.com/TN-Holdings-LLC/psf-os
 pip install ./psf-verify "./psf-os[sim]"
 python psf-os/POC/quickstart.py OUT        # OUT: a new folder for the output
 ```
@@ -52,7 +52,7 @@ of the user's own circuit to the same job (a floor, a mirror, a ring sentinel), 
 and returns an answer card. It does not read a calibration quality number: it uses the coupling graph and the
 elements marked as failed.
 
-**Status.** 0.4.1 (2026-12-09); the release history is under [Releases](https://github.com/TN-Holdings-LLC/psf-os#releases). Every device result below was
+**Status.** 0.4.2 (2026-12-25); the release history is under [Releases](https://github.com/TN-Holdings-LLC/psf-os#releases). Every device result below was
 declared (hash and time locked in git) before its data existed; the records live in
 [psf-os-lab-notebook](https://github.com/TN-Holdings-LLC/psf-os-lab-notebook).
 
@@ -168,7 +168,7 @@ Papers 1 to 6 are also listed, with their earlier versions, in
 Three levels, from the cheapest. Each needs psf-os and a checkout of [psf-os-lab-notebook](https://github.com/TN-Holdings-LLC/psf-os-lab-notebook), where the records live.
 
 ```
-git clone --branch v0.1.0 https://github.com/TN-Holdings-LLC/psf-verify && git clone --branch v0.4.1 https://github.com/TN-Holdings-LLC/psf-os
+git clone --branch v0.1.1 https://github.com/TN-Holdings-LLC/psf-verify && git clone --branch v0.4.2 https://github.com/TN-Holdings-LLC/psf-os
 pip install ./psf-verify "./psf-os[sim]"
 git clone https://github.com/TN-Holdings-LLC/psf-os-lab-notebook && cd psf-os-lab-notebook
 ```
@@ -311,6 +311,13 @@ FF.build(dev, items, out, declared="a164fc5")  # refused: the declared psf-os di
 | L6 job | `psf_os.job` | a logical circuit in; the assembled job and a report out |
 
 ## Releases
+
+0.4.2 (2026-12-25): delays inside control-flow blocks counted (rewritten in dt, held to the 100 µs limit, priced and
+checked against the time grid; a branching block counts its longest branch); the job's length limit tested on the
+charge formula plus a margin per device taken from the recorded charges; `psf-os readout` (the small readout job, its
+shares and reason e added to an avoid list); the wait-parking decision on matrix product states above 14 active qubits;
+count keys, per-circuit avoid lists and the least CZ by the KAK decomposition in `psf-os cost`; the first release on
+PyPI. See [`CHANGELOG.md`](https://github.com/TN-Holdings-LLC/psf-os/blob/main/CHANGELOG.md).
 
 0.4.1 (2026-12-09): two readings of a built job before it is sent, `psf-os cost` (CZ, edges, length, seconds, and two
 retentions side by side when the user gives a per-CZ retention; a reading, not a rule) and the edge-layer check;
